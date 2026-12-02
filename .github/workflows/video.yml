@@ -24,18 +24,17 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg poppler-utils > /dev/null
           npm i --no-save playwright@1.48.2
           npx playwright install --with-deps chromium
-          pip install -q piper-tts==1.2.0
-      - name: Voz (Piper, español de Argentina)
+      - name: Voz (neuronal, español de Argentina)
         run: |
           mkdir -p video/out
-          base=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_AR/daniela/high
-          curl -sSL -o video/out/voz.onnx "$base/es_AR-daniela-high.onnx"
-          curl -sSL -o video/out/voz.onnx.json "$base/es_AR-daniela-high.onnx.json"
-          python - <<'EOF'
+          pip install -q 'edge-tts>=6.1.12'
+          python - <<'EOF2'
           import json, subprocess
           for s in json.load(open('video/narracion.json', encoding='utf-8')):
-              subprocess.run(['piper', '-m', 'video/out/voz.onnx', '--length_scale', '1.05', '--sentence_silence', '0.25', '-f', f"video/out/{s['id']}.wav"], input=s['t'].encode('utf-8'), check=True)
-          EOF
+              mp3 = f"video/out/{s['id']}.mp3"
+              subprocess.run(['edge-tts', '--voice', 'es-AR-ElenaNeural', '--rate=-6%', '--text', s['t'], '--write-media', mp3], check=True)
+              subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp3, '-ar', '48000', '-ac', '1', f"video/out/{s['id']}.wav"], check=True)
+          EOF2
       - name: Grabar recorrido con mapa real
         run: node video/rec.js
       - name: Unir video y locución
