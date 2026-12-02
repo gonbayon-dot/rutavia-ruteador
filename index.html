@@ -97,7 +97,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 td input,td select{padding:5px 7px;font-size:14px;width:100%}
-td input.num{width:6.5em}td input.tx{min-width:11em}td input.sh{width:5.2em}td input.tm2{width:6.6em}
+td input.num{width:6.5em}td input.pt{width:7.5em}td input.tx{min-width:11em}td input.sh{width:5.2em}td input.tm2{width:6.6em}
 td.ro{white-space:nowrap;color:var(--mut)}
 .x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px;padding:2px 8px;border-radius:6px}
 .x:hover{color:var(--redT)}
@@ -106,7 +106,9 @@ td.ro{white-space:nowrap;color:var(--mut)}
 #cmapbox{position:sticky;top:10px;height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 #cmap{height:100%}
 .lines{background:var(--panel)}
-.impbar{display:contents}
+.impbar{flex-basis:100%;order:-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:color-mix(in srgb,var(--cyan) 9%,var(--bg));border:1px dashed var(--cyanT);border-radius:10px;padding:10px 12px;margin-bottom:4px}
+.impbar b{margin-right:4px}
+.impbar .status{margin:0;flex-basis:100%}
 .impprev{margin:0 0 14px;max-width:900px}
 .impprev ul{margin:6px 0;padding-left:20px}
 .lines td{border:0}
@@ -192,7 +194,7 @@ details li{margin:4px 0}
       <div class="status" id="pinfo"></div>
       <div class="row">
         <button class="btn pri" id="go">Armar viajes</button>
-        <button class="btn" id="save" hidden>Guardar como viajes</button>
+        <button class="btn" id="save" hidden>Confirmar viajes y crear hojas de ruta</button>
       </div>
       <div class="status" id="status" role="status"></div>
     </div>
@@ -224,7 +226,7 @@ details li{margin:4px 0}
 
 <section class="view" id="v-viajes"><div class="wrap">
   <h2>Viajes guardados</h2>
-  <p class="lead">Cada viaje guarda vehículo, secuencia, horarios, costo y tarifa. Sus pedidos quedan como asignados. Si eliminás un viaje, los pedidos vuelven a pendientes.</p>
+  <p class="lead">Cada viaje confirmado tiene su hoja de ruta en PDF para el chofer, con orden de entregas, horarios estimados, carga y espacio para la firma de cada cliente. Si eliminás un viaje, sus pedidos vuelven a pendientes.</p>
   <div id="vlist"></div>
 </div></section>
 
@@ -303,10 +305,10 @@ function demo(){
     {id:'GBO',nombre:'GBA Oeste',regla:'oeste',restringida:false,maxPbt:0,desde:'',hasta:'',vel:30,trafico:1.25,fijo:15000,porBulto:680,porKg:90,minimo:22000},
     {id:'GBS',nombre:'GBA Sur',regla:'sur',restringida:false,maxPbt:0,desde:'',hasta:'',vel:28,trafico:1.3,fijo:14500,porBulto:650,porKg:90,minimo:21000}];
   const veh=[
-    {id:'V1',patente:'AG 214 KD',tipo:'Utilitario chico',capKg:650,capM3:3.2,pbt:1800,frio:false,costoKm:450,costoFijo:45000,activo:true},
-    {id:'V2',patente:'AF 803 LS',tipo:'Furgón isotérmico',capKg:1500,capM3:10,pbt:3500,frio:true,costoKm:650,costoFijo:70000,activo:true},
-    {id:'V3',patente:'AE 557 RT',tipo:'Camión 3/4 refrigerado',capKg:4000,capM3:18,pbt:7000,frio:true,costoKm:950,costoFijo:110000,activo:true},
-    {id:'V4',patente:'AD 390 PM',tipo:'Chasis',capKg:8000,capM3:32,pbt:14000,frio:false,costoKm:1300,costoFijo:160000,activo:false}];
+    {id:'V1',patente:'AG 214 KD',tipo:'Utilitario chico',capKg:650,capM3:3.2,pbt:1800,frio:false,costoKm:450,costoFijo:45000,activo:true,chofer:'Martín Gómez',tel:'11 5555-0101'},
+    {id:'V2',patente:'AF 803 LS',tipo:'Furgón isotérmico',capKg:1500,capM3:10,pbt:3500,frio:true,costoKm:650,costoFijo:70000,activo:true,chofer:'Laura Sosa',tel:'11 5555-0102'},
+    {id:'V3',patente:'AE 557 RT',tipo:'Camión 3/4 refrigerado',capKg:4000,capM3:18,pbt:7000,frio:true,costoKm:950,costoFijo:110000,activo:true,chofer:'Diego Ríos',tel:'11 5555-0103'},
+    {id:'V4',patente:'AD 390 PM',tipo:'Chasis',capKg:8000,capM3:32,pbt:14000,frio:false,costoKm:1300,costoFijo:160000,activo:false,chofer:'',tel:''}];
   const bul=[
     {id:'B1',nombre:'Pack termocontraído',taraKg:0.2,m3:0.014},
     {id:'B2',nombre:'Caja grande',taraKg:0.8,m3:0.045},
@@ -468,7 +470,7 @@ $('#incList').addEventListener('click',e=>{const i=e.target.dataset.idel;if(i==n
 $('#incList').addEventListener('change',e=>{const i=e.target.dataset.if;if(i==null)return;S.inc[+i].factor=Math.max(1,+e.target.value||1);save();if(plan)replan()});
 
 /* ---------- Motor de ruteo ---------- */
-let plan=null,M=null,nodes=null,planBusy=false;
+let plan=null,M=null,nodes=null,planBusy=false,lastConf=null;
 const isPico=t=>{const hh=(t/60)%24;return (hh>=7&&hh<10)||(hh>=17&&hh<20)};
 function buildNodes(peds){
   const d=S.cfg.depo;const dz=zonaDe(d.lat,d.lng);
@@ -557,7 +559,7 @@ async function armar(){
   const peds=pendientes();const vehs=S.veh.filter(v=>v.activo);
   if(!peds.length){plan=null;drawPlan();renderRes();$('#status').textContent='No hay pedidos pendientes para esta fecha.';return}
   if(!vehs.length){$('#status').textContent='Activá al menos un vehículo.';return}
-  planBusy=true;$('#go').disabled=true;
+  planBusy=true;$('#go').disabled=true;lastConf=null;
   nodes=buildNodes(peds);legCache.clear();M=matrixOffline(nodes);
   plan=buildPlan(vehs,solve(vehs));drawPlan();renderRes();
   if(online&&nodes.length<=100){
@@ -607,7 +609,8 @@ function hoja(tr){
 function gmaps(pts){return 'https://www.google.com/maps/dir/'+pts.slice(0,11).map(p=>(+p.lat).toFixed(5)+','+(+p.lng).toFixed(5)).join('/')}
 function renderRes(){
   const el=$('#res');
-  if(!plan){el.innerHTML='';$('#save').hidden=true;return}
+  if(!plan){$('#save').hidden=true;const vs=lastConf?S.viajes.filter(v=>lastConf.includes(v.id)):[];
+    el.innerHTML=vs.length?`<div class="box"><h2>${vs.length} viajes confirmados</h2><p class="status" style="margin:0 0 8px">Cada hoja de ruta tiene el orden de entregas, horarios, carga y lugar para la firma de cada cliente.</p>${vs.map(v=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span><span class="dot" style="background:${h(v.color)}"></span> <b>${h(v.id)}</b> · ${h(v.patente)} · ${h(v.chofer||'sin chofer')}</span><span>${hojaBtns(v.id)}</span></div>`).join('')}<div class="row"><button class="btn sm" data-hall="${h(vs.map(v=>v.id).join(','))}">Todas las hojas en un PDF</button></div><p class="status hst"></p></div>`:'';return}
   const T=plan.trips;const km=T.reduce((a,t)=>a+t.s.km,0),cost=T.reduce((a,t)=>a+t.s.cost,0),ing=T.reduce((a,t)=>a+t.ingreso,0);
   const nst=T.reduce((a,t)=>a+t.route.length,0),ok=T.reduce((a,t)=>a+t.s.legs.filter(l=>l.idx&&l.tarde<=0.5).length,0);
   const dk=T.reduce((a,t)=>a+t.s.km-t.s0.km,0),dm=T.reduce((a,t)=>a+t.s.min-t.s0.min,0);
@@ -641,14 +644,14 @@ function renderRes(){
 $('#res').addEventListener('click',async e=>{const k=e.target.dataset.copy;if(k==null)return;try{await navigator.clipboard.writeText(hoja(plan.trips[+k]));toast('Hoja de ruta copiada')}catch(err){toast('No se pudo copiar')}});
 $('#go').onclick=armar;
 $('#save').onclick=()=>{
-  if(!plan)return;let n=S.viajes.length;
+  if(!plan)return;let n=S.viajes.length;lastConf=[];
   for(const tr of plan.trips){
     const id='V-'+String(++n+1000).slice(-4);
-    const stops=tr.route.map((i,m)=>{const l=tr.s.legs[m],c=nodes[i].c;return {pedId:nodes[i].p.id,cli:c.cli.nombre,dir:c.cli.dir,lat:nodes[i].lat,lng:nodes[i].lng,arr:l.arr,tarde:l.tarde,bultos:c.bultos,kg:c.kg}});
-    S.viajes.push({id,fecha:plan.fecha,salida:S.cfg.salida,vehId:tr.v.id,patente:tr.v.patente,tipo:tr.v.tipo,color:tr.color,stops,km:tr.s.km,min:tr.s.min,fin:tr.s.fin,costo:tr.s.cost,ingreso:tr.ingreso,kg:tr.kg,m3:tr.m3,real:plan.real,geom:tr.geom,line:[[S.cfg.depo.lat,S.cfg.depo.lng]].concat(...tr.s.legs.map(l=>l.via.map(v=>[v.lat,v.lng]).concat([[nodes[l.idx].lat,nodes[l.idx].lng]]))),estado:'Planificado'});
-    for(const st of stops){const p=byId(S.ped,st.pedId);if(p){p.estado='asignado';p.viajeId=id}}
+    const stops=tr.route.map((i,m)=>{const l=tr.s.legs[m],c=nodes[i].c;return {pedId:nodes[i].p.id,cli:c.cli.nombre,dir:c.cli.dir,lat:nodes[i].lat,lng:nodes[i].lng,arr:l.arr,tarde:l.tarde,bultos:c.bultos,kg:c.kg,m3:c.m3,frio:c.frio,desde:c.cli.desde,hasta:c.cli.hasta,det:nodes[i].p.lineas.map(x=>x.cant+' '+((byId(S.art,x.artId)||{}).nombre||'')).join(', ')}});
+    S.viajes.push({id,fecha:plan.fecha,salida:S.cfg.salida,vehId:tr.v.id,patente:tr.v.patente,tipo:tr.v.tipo,chofer:tr.v.chofer||'',tel:tr.v.tel||'',depo:S.cfg.depo.nombre,color:tr.color,stops,km:tr.s.km,min:tr.s.min,fin:tr.s.fin,costo:tr.s.cost,ingreso:tr.ingreso,kg:tr.kg,m3:tr.m3,real:plan.real,geom:tr.geom,line:[[S.cfg.depo.lat,S.cfg.depo.lng]].concat(...tr.s.legs.map(l=>l.via.map(v=>[v.lat,v.lng]).concat([[nodes[l.idx].lat,nodes[l.idx].lng]]))),estado:'Planificado'});
+    lastConf.push(id);for(const st of stops){const p=byId(S.ped,st.pedId);if(p){p.estado='asignado';p.viajeId=id}}
   }
-  save();toast(plan.trips.length+' viajes guardados');plan=null;renderRes();drawPlan();renderPinfo();renderViajes();
+  save();toast(plan.trips.length+' viajes confirmados');plan=null;renderRes();drawPlan();renderPinfo();renderViajes();
 };
 
 /* ---------- Panel de planificación ---------- */
@@ -689,7 +692,7 @@ const selArt=()=>S.art.map(a=>[a.id,a.nombre]),selBul=()=>S.bul.map(b=>[b.id,b.n
 function refreshAll(){renderChips();renderPinfo();if(plan)replan();else drawPlan()}
 
 function renderVeh(){grid($('#vtable'),S.veh,[
-  {k:'patente',l:'Patente',c:'sh'},{k:'tipo',l:'Tipo'},{k:'capKg',l:'Carga kg',t:'num'},{k:'capM3',l:'Volumen m³',t:'num',c:'sh'},{k:'pbt',l:'PBT kg',t:'num'},{k:'frio',l:'Frío',t:'bool'},{k:'costoKm',l:'$ por km',t:'num'},{k:'costoFijo',l:'$ fijo por viaje',t:'num'},{k:'activo',l:'Disponible',t:'bool'}],
+  {k:'patente',l:'Patente',c:'pt'},{k:'tipo',l:'Tipo'},{k:'capKg',l:'Carga kg',t:'num'},{k:'capM3',l:'Volumen m³',t:'num',c:'sh'},{k:'pbt',l:'PBT kg',t:'num'},{k:'frio',l:'Frío',t:'bool'},{k:'costoKm',l:'$ por km',t:'num'},{k:'costoFijo',l:'$ fijo por viaje',t:'num'},{k:'activo',l:'Disponible',t:'bool'},{k:'chofer',l:'Chofer'},{k:'tel',l:'Teléfono chofer',c:'tx'}],
   {after:refreshAll,canDel:v=>S.viajes.some(x=>x.vehId===v.id)?'Tiene viajes guardados':''})}
 function renderBul(){grid($('#btable'),S.bul,[{k:'nombre',l:'Bulto'},{k:'taraKg',l:'Tara kg',t:'num',c:'sh'},{k:'m3',l:'Volumen m³',t:'num'}],{after:()=>{renderPed();refreshAll()},canDel:b=>S.art.some(a=>a.bultoId===b.id)?'Hay artículos que usan este bulto':''})}
 function renderArt(){grid($('#atable'),S.art,[{k:'sku',l:'SKU',c:'sh'},{k:'nombre',l:'Artículo'},{k:'bultoId',l:'Viaja en',t:'sel',o:selBul},{k:'uxb',l:'Unid. por bulto',t:'num',c:'sh'},{k:'kgU',l:'Kg por unidad',t:'num',c:'sh'},{k:'frio',l:'Frío',t:'bool'},
@@ -765,12 +768,12 @@ $('#bnew').onclick=()=>{S.bul.push({id:uid('B'),nombre:'Bulto nuevo',taraKg:0,m3
 /* ---------- Viajes guardados ---------- */
 function renderViajes(){
   const el=$('#vlist');
-  if(!S.viajes.length){el.innerHTML='<p class="empty">Todavía no guardaste viajes. Armalos en “Armar viajes” y tocá “Guardar como viajes”.</p>';return}
-  el.innerHTML=`<div class="scroll"><table><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Entregas</th><th>Km</th><th>Horario</th><th>Costo</th><th>Tarifa</th><th>Margen</th><th>Estado</th><th></th></tr></thead><tbody>${S.viajes.map((v,i)=>{const late=v.stops.filter(s=>s.tarde>0.5).length;return `<tr><td><span class="dot" style="background:${h(v.color)}"></span> <b>${h(v.id)}</b></td><td>${h(v.fecha)}</td><td>${h(v.patente)}<br><small style="color:var(--mut)">${h(v.tipo)}</small></td><td>${v.stops.length}${late?` <span class="tag late">${late} tarde</span>`:''}</td><td style="white-space:nowrap">${n1(v.km)}${v.real?'':' *'}</td><td style="white-space:nowrap">${h(v.salida)} a ${hm(v.fin)}</td><td style="white-space:nowrap">${ars.format(v.costo)}</td><td style="white-space:nowrap">${ars.format(v.ingreso)}</td><td style="white-space:nowrap">${v.ingreso?Math.round((v.ingreso-v.costo)/v.ingreso*100):0}%</td>
-  <td><select data-vest="${i}" aria-label="Estado">${['Planificado','En curso','Entregado','Cancelado'].map(s=>`<option ${s===v.estado?'selected':''}>${s}</option>`).join('')}</select></td>
-  <td style="white-space:nowrap"><button class="btn sm" data-vver="${i}">Ver en mapa</button> <button class="btn sm" data-vcp="${i}">Copiar hoja</button> <button class="x" data-vdel="${i}" aria-label="Eliminar viaje">×</button></td></tr>`}).join('')}</tbody></table></div><p class="status">* km estimados en línea recta (el viaje se armó sin servicio de calles).</p>`;
+  if(!S.viajes.length){el.innerHTML='<p class="empty">Todavía no confirmaste viajes. Armalos en “Armar viajes” y tocá “Confirmar viajes y crear hojas de ruta”.</p>';return}
+  el.innerHTML=`<div class="scroll"><table><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Chofer</th><th>Entregas</th><th>Km</th><th>Horario</th><th>Costo</th><th>Tarifa</th><th>Margen</th><th>Estado</th><th></th></tr></thead><tbody>${S.viajes.map((v,i)=>{const late=v.stops.filter(s=>s.tarde>0.5).length;return `<tr><td style="white-space:nowrap"><span class="dot" style="background:${h(v.color)}"></span> <b>${h(v.id)}</b></td><td style="white-space:nowrap">${h(fechaAR(v.fecha))}</td><td style="white-space:nowrap">${h(v.patente)}<br><small style="color:var(--mut)">${h(v.tipo)}</small></td><td><input class="tx" style="min-width:9em" data-vch="${i}" value="${h(v.chofer||'')}" aria-label="Chofer" placeholder="Chofer"><input class="tx" style="min-width:9em;margin-top:4px" data-vtel="${i}" value="${h(v.tel||'')}" aria-label="Teléfono" placeholder="Teléfono"></td><td>${v.stops.length}${late?` <span class="tag late">${late} tarde</span>`:''}</td><td style="white-space:nowrap">${n1(v.km)}${v.real?'':' *'}</td><td style="white-space:nowrap">${h(v.salida)} a ${hm(v.fin)}</td><td style="white-space:nowrap">${ars.format(v.costo)}</td><td style="white-space:nowrap">${ars.format(v.ingreso)}</td><td style="white-space:nowrap">${v.ingreso?Math.round((v.ingreso-v.costo)/v.ingreso*100):0}%</td>
+  <td><select data-vest="${i}" aria-label="Estado" style="min-width:8.5em">${['Planificado','En curso','Entregado','Cancelado'].map(s=>`<option ${s===v.estado?'selected':''}>${s}</option>`).join('')}</select></td>
+  <td><div style="display:flex;flex-wrap:wrap;gap:6px;min-width:230px">${hojaBtns(v.id)} <button class="btn sm" data-vver="${i}">Ver en mapa</button> <button class="btn sm" data-vcp="${i}">Copiar texto</button> <button class="x" data-vdel="${i}" aria-label="Eliminar viaje">×</button></div></td></tr>`}).join('')}</tbody></table></div><p class="status" id="vstat"></p><p class="status">* km estimados en línea recta (el viaje se armó sin servicio de calles).</p>`;
 }
-$('#vlist').addEventListener('change',e=>{const i=e.target.dataset.vest;if(i==null)return;S.viajes[+i].estado=e.target.value;save()});
+$('#vlist').addEventListener('change',e=>{const t=e.target.dataset;if(t.vch!=null){S.viajes[+t.vch].chofer=e.target.value;save();return}if(t.vtel!=null){S.viajes[+t.vtel].tel=e.target.value;save();return}if(t.vest==null)return;S.viajes[+t.vest].estado=e.target.value;save()});
 $('#vlist').addEventListener('click',async e=>{
   const t=e.target.dataset;
   if(t.vver!=null){const v=S.viajes[+t.vver];show('plan');drawPlan([{color:v.color,geom:v.geom,line:v.line,stops:v.stops.map((s,n)=>({lat:s.lat,lng:s.lng,n:n+1,txt:'<b>'+h(s.cli)+'</b><br>'+h(v.id)+' · llega '+hm(s.arr)}))}]);$('#status').textContent='Mostrando el viaje '+v.id+'. Tocá “Armar viajes” para volver a planificar.';return}
@@ -778,6 +781,85 @@ $('#vlist').addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText(txt);toast('Hoja de ruta copiada')}catch(err){toast('No se pudo copiar')}return}
   if(t.vdel!=null){const b=e.target;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='¿Borrar?';return}
     const v=S.viajes.splice(+t.vdel,1)[0];for(const p of S.ped)if(p.viajeId===v.id){p.estado='pendiente';delete p.viajeId}save();renderViajes();renderPed();renderPinfo();drawPlan()}
+});
+
+/* ---------- Hoja de ruta (PDF) y envío al chofer ---------- */
+let pdfP=null;
+function loadPdf(){if(window.jspdf)return Promise.resolve();if(!pdfP)pdfP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>{pdfP=null;ko(new Error('No se pudo cargar el generador de PDF.'))};document.head.appendChild(s)});return pdfP}
+const lat1=s=>String(s??'').replace(/[‐-―]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'');
+const fechaAR=f=>String(f||'').split('-').reverse().join('/');
+function hojaDoc(vs){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,M=12,NAVY=[14,27,46],CY=[10,127,160],MUT=[90,104,120],LN=[205,213,222];
+  vs.forEach((v,vi)=>{
+    if(vi)doc.addPage();
+    const head=(cont)=>{
+      doc.setFillColor(...NAVY);doc.rect(0,0,W,24,'F');
+      doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(17);doc.text('RUTAVIA',M,11);
+      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(159,176,196);doc.text('Menos kilómetros, más entregas',M,17);
+      doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(lat1('Hoja de ruta '+v.id+(cont?' (cont.)':'')),W-M,11,{align:'right'});
+      doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(lat1(fechaAR(v.fecha)+' · salida '+v.salida),W-M,17,{align:'right'});
+    };
+    head(false);
+    let y=32;doc.setTextColor(...NAVY);
+    const info=[['Vehículo',v.patente+' · '+v.tipo],['Chofer',(v.chofer||'Sin asignar')+(v.tel?' · '+v.tel:'')],['Sale de',(v.depo||S.cfg.depo.nombre)+' a las '+v.salida],['Regreso estimado',hm(v.fin)+' · '+n1(v.km)+' km'+(v.real?'':' (estimados)')],['Entregas',v.stops.length+' clientes · '+n0(v.stops.reduce((a,s)=>a+s.bultos,0))+' bultos · '+n0(v.kg)+' kg · '+n1(v.m3)+' m³']];
+    doc.setFontSize(10);
+    info.forEach(([k,val],i)=>{const cx=i%2?W/2+2:M,cy=y+Math.floor(i/2)*11;doc.setTextColor(...MUT);doc.setFont('helvetica','normal');doc.text(lat1(k),cx,cy);doc.setTextColor(...NAVY);doc.setFont('helvetica','bold');doc.text(doc.splitTextToSize(lat1(val),W/2-M-4)[0],cx,cy+5)});
+    y+=Math.ceil(info.length/2)*11+3;
+    const C=[{x:M,w:8,t:'#'},{x:M+8,w:66,t:'Cliente y dirección'},{x:M+74,w:22,t:'Ventana / llega'},{x:M+96,w:44,t:'Pedido y carga'},{x:M+140,w:46,t:'Recibí conforme'}];
+    const th=()=>{doc.setFillColor(238,242,246);doc.rect(M,y,W-2*M,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...MUT);C.forEach(c=>doc.text(lat1(c.t),c.x+1.5,y+4.8));y+=7};
+    th();
+    v.stops.forEach((s,n)=>{
+      doc.setFontSize(9);
+      const a=doc.splitTextToSize(lat1(s.cli),C[1].w-3),b=doc.splitTextToSize(lat1(s.dir||''),C[1].w-3);
+      const car=doc.splitTextToSize(lat1(s.pedId+' · '+s.bultos+' bultos · '+n0(s.kg)+' kg'+(s.frio?' · FRÍO':'')),C[3].w-3);
+      const det=doc.splitTextToSize(lat1(s.det||''),C[3].w-3);
+      const hgt=Math.max(24,6+(a.length+b.length+1)*4,6+(car.length+det.length)*4);
+      if(y+hgt>282){doc.addPage();head(true);y=30;th()}
+      doc.setDrawColor(...LN);doc.line(M,y+hgt,W-M,y+hgt);
+      doc.setTextColor(...CY);doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(String(n+1),C[0].x+1.5,y+6.5);
+      doc.setTextColor(...NAVY);doc.setFontSize(9.5);doc.text(a,C[1].x+1.5,y+5);
+      doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(b,C[1].x+1.5,y+5+a.length*4);
+      doc.setTextColor(...CY);doc.textWithLink('Ver en mapa',C[1].x+1.5,y+5+(a.length+b.length)*4,{url:'https://www.google.com/maps/search/?api=1&query='+(+s.lat).toFixed(5)+','+(+s.lng).toFixed(5)});
+      doc.setTextColor(...NAVY);doc.setFontSize(9);doc.text(lat1((s.desde||'--')+' a '+(s.hasta||'--')),C[2].x+1.5,y+5);
+      doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(hm(s.arr),C[2].x+1.5,y+11);
+      doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text('estimado',C[2].x+1.5,y+15);
+      doc.setFontSize(9);doc.setTextColor(...NAVY);doc.text(car,C[3].x+1.5,y+5);doc.setFontSize(8);doc.setTextColor(...MUT);doc.text(det,C[3].x+1.5,y+5+car.length*4);
+      doc.setDrawColor(...LN);doc.rect(C[4].x+1,y+2,C[4].w-2,hgt-4);
+      doc.setFontSize(7);doc.text('Firma, aclaración y hora',C[4].x+2.5,y+hgt-3.5);
+      y+=hgt;
+    });
+    if(y+40>282){doc.addPage();head(true);y=30}
+    y+=8;doc.setTextColor(...NAVY);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Observaciones del chofer',M,y);
+    doc.setDrawColor(...LN);doc.rect(M,y+2,W-2*M-60,22);doc.text('Firma del chofer',W-M-56,y);doc.rect(W-M-56,y+2,56,22);
+  });
+  const tp=doc.getNumberOfPages();
+  for(let i=1;i<=tp;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(120,130,140);
+    doc.text(lat1('Generado con Rutavia el '+new Date().toLocaleString('es-AR')+'. Los horarios son estimados y pueden variar por tránsito.'),12,292);doc.text(i+' / '+tp,198,292,{align:'right'})}
+  return doc;
+}
+async function hojaPDF(vs,status){
+  try{status&&(status.textContent='Generando PDF…');await loadPdf();const doc=hojaDoc(vs);
+    const name=(vs.length===1?'hoja-de-ruta-'+vs[0].id+'-'+vs[0].patente.replace(/\s/g,''):'hojas-de-ruta-'+vs[0].fecha)+'.pdf';
+    const r=await bajar(name,doc.output('arraybuffer'),'application/pdf');status&&(status.textContent=r||'')}
+  catch(err){status&&(status.textContent=err.message||'No se pudo generar el PDF.')}
+}
+function hojaTexto(v){
+  return [`Hoja de ruta ${v.id} · ${fechaAR(v.fecha)} · salida ${v.salida}`,`Vehículo ${v.patente} (${v.tipo})`].concat(v.stops.map((s,n)=>`${n+1}. ${hm(s.arr)} ${s.cli} · ${s.dir} · ${s.pedId} · ${s.bultos} bultos${s.frio?' · FRÍO':''} · https://www.google.com/maps/search/?api=1&query=${(+s.lat).toFixed(5)},${(+s.lng).toFixed(5)}`),[`Regreso estimado ${hm(v.fin)} · ${n1(v.km)} km`]).join('\n');
+}
+function waNum(t){let d=String(t||'').replace(/\D/g,'');if(!d)return '';if(d.startsWith('54'))return d;d=d.replace(/^0/,'');d=d.replace(/^(\d{2,4})15/,'$1');return '549'+d}
+async function enviarChofer(v,status){
+  try{await loadPdf();const doc=hojaDoc([v]);const f=new File([doc.output('blob')],'hoja-de-ruta-'+v.id+'.pdf',{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Hoja de ruta '+v.id,text:'Hoja de ruta '+v.id+' · '+fechaAR(v.fecha)});status&&(status.textContent='Compartido.');return}}catch(err){if(err&&err.name==='AbortError')return}
+  const n=waNum(v.tel);const a=document.createElement('a');a.href='https://wa.me/'+n+'?text='+encodeURIComponent(hojaTexto(v));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  status&&(status.textContent=n?'Se abrió WhatsApp con la hoja en texto. Para mandar el PDF, descargalo y adjuntalo en el chat.':'El vehículo no tiene teléfono de chofer: elegí el contacto en WhatsApp. Para mandar el PDF, descargalo y adjuntalo.');
+}
+function hojaBtns(id){return `<button class="btn sm pri" data-hpdf="${h(id)}">Hoja de ruta PDF</button> <button class="btn sm" data-hwa="${h(id)}">Enviar al chofer</button>`}
+document.addEventListener('click',e=>{const d=e.target.dataset||{};
+  const st=e.target.closest('.trip,.box,td')?.querySelector('.hst')||$('#vstat');
+  if(d.hpdf){const v=S.viajes.find(x=>x.id===d.hpdf);if(v)hojaPDF([v],st);return}
+  if(d.hall){const ids=d.hall.split(',');const vs=S.viajes.filter(x=>ids.includes(x.id));if(vs.length)hojaPDF(vs,st);return}
+  if(d.hwa){const v=S.viajes.find(x=>x.id===d.hwa);if(v)enviarChofer(v,st);return}
 });
 
 /* ---------- Datos ---------- */
@@ -824,7 +906,7 @@ async function readFile(f){
 }
 const zonaPorNombre=n=>S.zonas.find(z=>norm(z.nombre)===norm(n));
 const IMP={
-  veh:{t:'vehículos',key:'patente',list:()=>S.veh,cols:[['patente','Patente','t',1,['dominio']],['tipo','Tipo','t'],['capKg','Carga kg','n',0,['capacidadkg','kg','carga']],['capM3','Volumen m3','n',0,['m3','volumen','capacidadm3']],['pbt','PBT kg','n',0,['pbt','pesobrutototal']],['frio','Frío','b',0,['refrigerado']],['costoKm','Costo por km','n',0,['km','costokm','porkm']],['costoFijo','Costo fijo por viaje','n',0,['costofijo','fijo']],['activo','Disponible','b',0,['activo']]],
+  veh:{t:'vehículos',key:'patente',list:()=>S.veh,cols:[['patente','Patente','t',1,['dominio']],['tipo','Tipo','t'],['capKg','Carga kg','n',0,['capacidadkg','kg','carga']],['capM3','Volumen m3','n',0,['m3','volumen','capacidadm3']],['pbt','PBT kg','n',0,['pbt','pesobrutototal']],['frio','Frío','b',0,['refrigerado']],['costoKm','Costo por km','n',0,['km','costokm','porkm']],['costoFijo','Costo fijo por viaje','n',0,['costofijo','fijo']],['activo','Disponible','b',0,['activo']],['chofer','Chofer','t',0,['conductor']],['tel','Teléfono chofer','t',0,['telefono','celular','telchofer']]],
     nuevo:()=>({id:uid('V'),patente:'',tipo:'Furgón',capKg:1000,capM3:8,pbt:3000,frio:false,costoKm:600,costoFijo:60000,activo:true}),after:()=>{renderVeh();refreshAll()}},
   cli:{t:'clientes',key:'nombre',list:()=>S.cli,cols:[['nombre','Cliente','t',1,['razonsocial','nombre']],['dir','Dirección','t',0,['domicilio','direccion']],['lat','Latitud','n',0,['lat']],['lng','Longitud','n',0,['lng','lon','long']],['desde','Recibe desde','h',0,['desde','ventanadesde','horadesde']],['hasta','Recibe hasta','h',0,['hasta','ventanahasta','horahasta']],['descarga','Minutos de descarga','n',0,['descarga','mindescarga']],['accesoMaxPbt','Acceso PBT máx','n',0,['accesopbt','pbtmax','accesomaxpbt']]],
     nuevo:()=>({id:uid('C'),nombre:'',dir:'',lat:null,lng:null,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0}),after:geoPendientes},
@@ -893,7 +975,7 @@ function aplicar(res){
   save();spec.after();
 }
 const pend={};
-function renderImpBars(){document.querySelectorAll('.impbar').forEach(el=>{const m=el.dataset.m;el.innerHTML=`<label class="btn sm">Importar Excel o CSV<input type="file" accept=".csv,.txt,.xlsx,.xls,.xlsm,.ods" data-imp="${m}" hidden></label><button class="btn sm" data-tpl="${m}">Descargar plantilla</button>`})}
+function renderImpBars(){document.querySelectorAll('.impbar').forEach(el=>{const m=el.dataset.m;el.innerHTML=`<b>Importación masiva</b><label class="btn sm pri">Subir Excel o CSV<input type="file" accept=".csv,.txt,.xlsx,.xls,.xlsm,.ods" data-imp="${m}" hidden></label><button class="btn sm" data-tpl="${m}" data-fmt="xlsx">Plantilla Excel</button><button class="btn sm" data-tpl="${m}" data-fmt="csv">Plantilla CSV</button><span class="status">Completá la plantilla (una fila por ${IMP[m].lineas?'artículo de cada pedido':'registro'}) y subila. Antes de guardar vas a ver una vista previa.</span>`})}
 function prev(m,html){const el=document.querySelector('.impprev[data-m="'+m+'"]');el.innerHTML=html;el.hidden=!html}
 document.addEventListener('change',async e=>{const m=e.target.dataset&&e.target.dataset.imp;if(!m)return;const f=e.target.files[0];e.target.value='';if(!f)return;
   prev(m,'<p class="status">Leyendo '+h(f.name)+'…</p>');
@@ -910,12 +992,14 @@ document.addEventListener('click',async e=>{const d=e.target.dataset||{};
   if(d.icancel){delete pend[d.icancel];prev(d.icancel,'');return}
   if(d.iok){const res=pend[d.iok];if(!res)return;delete pend[d.iok];aplicar(res);prev(d.iok,'');toast('Importación lista: '+res.nuevos+(res.nuevos===1?' nuevo, ':' nuevos, ')+res.act+(res.act===1?' actualizado':' actualizados'));return}
   if(d.tpl){const m=d.tpl,spec=IMP[m];const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-    const fmt=(c,v)=>c[2]==='b'?(v?'Sí':'No'):c[2]==='r'?((byId(S.bul,v)||{}).nombre||''):c[2]==='d'?String(v||'').split('-').reverse().join('/'):c[2]==='n'&&v!=null?String(v).replace('.',','):v;
+    const X=d.fmt==='xlsx';const fmt=(c,v)=>c[2]==='b'?(v?'Sí':'No'):c[2]==='r'?((byId(S.bul,v)||{}).nombre||''):c[2]==='d'?String(v||'').split('-').reverse().join('/'):c[2]==='n'&&v!=null&&!X?String(v).replace('.',','):(v??'');
     let rows;
     if(spec.lineas)rows=S.ped.slice(0,3).flatMap(p=>p.lineas.map(l=>[p.id,String(p.fecha).split('-').reverse().join('/'),(byId(S.cli,p.cliId)||{}).nombre,(byId(S.art,l.artId)||{}).sku,l.cant]));
     else rows=spec.list().slice(0,3).map(o=>spec.cols.map(c=>fmt(c,o[c[0]])));
-    const csv='﻿'+[spec.cols.map(c=>c[1])].concat(rows).map(r=>r.map(q).join(';')).join('\r\n')+'\r\n';
-    const r=await bajar('plantilla-'+(spec.lineas?'pedidos':norm(spec.t))+'.csv',csv,'text/csv');if(r)toast(r)}
+    const base='plantilla-'+(spec.lineas?'pedidos':norm(spec.t));const aoa=[spec.cols.map(c=>c[1])].concat(rows);
+    if(X){try{await loadXlsx();const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=aoa[0].map(t=>({wch:Math.max(12,t.length+2)}));XLSX.utils.book_append_sheet(wb,ws,spec.lineas?'Pedidos':spec.t.replace(/^./,x=>x.toUpperCase()));const r=await bajar(base+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');if(r)toast(r)}catch(err){toast(err.message||'No se pudo crear el Excel')}return}
+    const csv='\ufeff'+aoa.map(r=>r.map(q).join(';')).join('\r\n')+'\r\n';
+    const r=await bajar(base+'.csv',csv,'text/csv');if(r)toast(r)}
 });
 let geoBusy=false;
 async function geoPendientes(){
