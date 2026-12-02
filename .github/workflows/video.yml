@@ -1,0 +1,55 @@
+name: Video demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['video/**', '.github/workflows/video.yml']
+permissions:
+  contents: write
+concurrency: video-demo
+jobs:
+  grabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg poppler-utils > /dev/null
+          npm i --no-save playwright@1.48.2
+          npx playwright install --with-deps chromium
+          pip install -q piper-tts==1.2.0
+      - name: Voz (Piper, español de Argentina)
+        run: |
+          mkdir -p video/out
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es/es_AR/daniela/high
+          curl -sSL -o video/out/voz.onnx "$base/es_AR-daniela-high.onnx"
+          curl -sSL -o video/out/voz.onnx.json "$base/es_AR-daniela-high.onnx.json"
+          python - <<'EOF'
+          import json, subprocess
+          for s in json.load(open('video/narracion.json', encoding='utf-8')):
+              subprocess.run(['piper', '-m', 'video/out/voz.onnx', '--length_scale', '1.05', '--sentence_silence', '0.25', '-f', f"video/out/{s['id']}.wav"], input=s['t'].encode('utf-8'), check=True)
+          EOF
+      - name: Grabar recorrido con mapa real
+        run: node video/rec.js
+      - name: Unir video y locución
+        run: node video/mux.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo
+          path: |
+            demo.mp4
+            demo-poster.jpg
+      - name: Publicar en el sitio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add demo.mp4 demo-poster.jpg
+          git commit -m "Video demo con mapa real y locución" || echo "sin cambios"
+          git push
