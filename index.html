@@ -85,6 +85,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--cyanT);padding:0}
 .stops .n{font:800 15px Montserrat,sans-serif;color:var(--c)}
 .stops small{display:block;color:var(--mut);font-size:13px}
 .eta{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ctable select[data-k=prov]{min-width:132px}
 .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;margin-left:4px;white-space:nowrap}
 .ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--greenT)}
 .late{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--redT)}
@@ -242,7 +243,7 @@ details li{margin:4px 0}
 
 <section class="view" id="v-clientes"><div class="wrap">
   <h2>Clientes</h2>
-  <p class="lead">Ubicá cada cliente buscando su dirección o tocando “Marcar” y luego el mapa. La zona se calcula sola según la ubicación. Si importás clientes sin latitud y longitud, se ubican solos por la dirección (cuando el buscador está disponible).</p>
+  <p class="lead">Cargá el domicilio con localidad, provincia y CP y tocá “Geolocalizar”: el sistema busca el punto, lo muestra en el mapa y valida que la localidad, la provincia y el CP coincidan. Si algo no cierra queda en “revisar”, y podés corregirlo con “Marcar” tocando el mapa. La zona se calcula sola según la ubicación.</p>
   <div class="two">
     <div><div class="row" style="margin:0 0 10px"><button class="btn pri sm" id="cnew">+ Nuevo cliente</button><span class="impbar" data-m="cli"></span><span class="status" id="cstat" style="margin:0"></span></div><div class="impprev" data-m="cli" hidden></div><div id="ctable"></div></div>
     <div id="cmapbox"><div id="cmap" aria-label="Mapa de clientes"></div></div>
@@ -378,6 +379,12 @@ function demo(){
     C('C16','Bar Puerto Madero','Dique 3, Puerto Madero',-34.6110,-58.3630,'11:00','15:00',10),
     C('C17','Kiosco Liniers','Av. Rivadavia 11000, Liniers',-34.6405,-58.5190,'08:00','18:00',8),
     C('C18','Almacén Banfield','Banfield centro',-34.7440,-58.3970,'09:00','14:00',10)];
+  const DOM={C1:['Av. Cabildo 2000','Belgrano','CABA','C1428'],C2:['Florida 500','San Nicolás','CABA','C1005'],C3:['Av. Santa Fe 3800','Palermo','CABA','C1425'],C4:['Av. Rivadavia 5000','Caballito','CABA','C1424'],
+    C5:['Av. Rivadavia 7000','Flores','CABA','C1406'],C6:['Av. Triunvirato 4500','Villa Urquiza','CABA','C1431'],C7:['Defensa 900','San Telmo','CABA','C1065'],C8:['Av. Callao 1500','Recoleta','CABA','C1024'],
+    C9:['Av. Maipú 1500','Vicente López','Buenos Aires','B1638'],C10:['Belgrano 300','San Isidro','Buenos Aires','B1642'],C11:['Av. Rivadavia 18000','Morón','Buenos Aires','B1708'],C12:['Av. de Mayo 700','Ramos Mejía','Buenos Aires','B1704'],
+    C13:['9 de Julio 1100','Lanús','Buenos Aires','B1824'],C14:['Av. Mitre 600','Avellaneda','Buenos Aires','B1870'],C15:['Rivadavia 300','Quilmes','Buenos Aires','B1878'],C16:['Alicia Moreau de Justo 1100','Puerto Madero','CABA','C1107'],
+    C17:['Av. Rivadavia 11000','Liniers','CABA','C1408'],C18:['Maipú 500','Banfield','Buenos Aires','B1828']};
+  cli.forEach(c=>{const d=DOM[c.id];if(d){c.dir=d[0];c.loc=d[1];c.prov=d[2];c.cp=d[3]}});
   const L_=(a,c)=>({artId:a,cant:c});
   const P=(id,c,l)=>({id,cliId:c,fecha:f,lineas:l,estado:'pendiente'});
   const ped=[
@@ -706,7 +713,7 @@ $('#save').onclick=()=>{
   if(!plan)return;let n=S.viajes.length;lastConf=[];
   for(const tr of plan.trips){
     const id='V-'+String(++n+1000).slice(-4);
-    const stops=tr.route.map((i,m)=>{const l=tr.s.legs[m],c=nodes[i].c;return {pedId:nodes[i].p.id,cli:c.cli.nombre,dir:c.cli.dir,lat:nodes[i].lat,lng:nodes[i].lng,arr:l.arr,tarde:l.tarde,bultos:c.bultos,kg:c.kg,m3:c.m3,frio:c.frio,desde:c.cli.desde,hasta:c.cli.hasta,det:nodes[i].p.lineas.map(x=>x.cant+' '+((byId(S.art,x.artId)||{}).nombre||'')).join(', ')}});
+    const stops=tr.route.map((i,m)=>{const l=tr.s.legs[m],c=nodes[i].c;return {pedId:nodes[i].p.id,cli:c.cli.nombre,dir:dirCompleta(c.cli),lat:nodes[i].lat,lng:nodes[i].lng,arr:l.arr,tarde:l.tarde,bultos:c.bultos,kg:c.kg,m3:c.m3,frio:c.frio,desde:c.cli.desde,hasta:c.cli.hasta,det:nodes[i].p.lineas.map(x=>x.cant+' '+((byId(S.art,x.artId)||{}).nombre||'')).join(', ')}});
     S.viajes.push({id,fecha:plan.fecha,salida:S.cfg.salida,vehId:tr.v.id,patente:tr.v.patente,tipo:tr.v.tipo,chofer:tr.v.chofer||'',tel:tr.v.tel||'',depo:depoSel().nombre,color:tr.color,stops,km:tr.s.km,min:tr.s.min,fin:tr.s.fin,costo:tr.s.cost,ingreso:tr.ingreso,kg:tr.kg,m3:tr.m3,real:plan.real,geom:tr.geom,line:[[depoSel().lat,depoSel().lng]].concat(...tr.s.legs.map(l=>l.via.map(v=>[v.lat,v.lng]).concat([[nodes[l.idx].lat,nodes[l.idx].lng]]))),estado:'Planificado'});
     lastConf.push(id);for(const st of stops){const p=byId(S.ped,st.pedId);if(p){p.estado='asignado';p.viajeId=id}}
   }
@@ -778,28 +785,73 @@ $('#params').onchange=e=>{const p=e.target.dataset.p,d=e.target.dataset.d;if(p)S
 
 /* ---------- Clientes ---------- */
 let pickCli=null;
-function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',l:'Dirección'},{k:'lat',l:'Latitud',t:'num'},{k:'lng',l:'Longitud',t:'num'},{k:'_',l:'Zona',ro:c=>c.sinUbicar?'<span class="tag late">sin ubicar</span>':h(zonaDe(c.lat,c.lng).nombre)},{k:'desde',l:'Recibe desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'descarga',l:'Min. extra en cliente',t:'num',c:'sh'},{k:'accesoMaxPbt',l:'Acceso PBT máx',t:'num'}],
-  {extra:(c,i)=>`<button class="btn sm" data-geo="${i}">Buscar</button> <button class="btn sm ${pickCli===i?'on':''}" data-pick="${i}">Marcar</button>`,
-   after:(o,k)=>{if(o&&(k==='lat'||k==='lng'))delete o.sinUbicar;if(k==='lat'||k==='lng'||!o)renderCli();drawClientes();renderPed();refreshAll()},
+const PROVS=['CABA','Buenos Aires','Catamarca','Chaco','Chubut','Córdoba','Corrientes','Entre Ríos','Formosa','Jujuy','La Pampa','La Rioja','Mendoza','Misiones','Neuquén','Río Negro','Salta','San Juan','San Luis','Santa Cruz','Santa Fe','Santiago del Estero','Tierra del Fuego','Tucumán'];
+const selProv=()=>[['','—']].concat(PROVS.map(x=>[x,x]));
+const nrm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function normProv(v){const n=nrm(v).replace(/^provincia de /,'');if(!n)return '';
+  if(/^(caba|capital federal|capital|ciudad de buenos aires|ciudad autonoma de buenos aires|c a b a)$/.test(n))return 'CABA';
+  if(/^(pba|bs as|buenos aires|provincia de buenos aires|gba)$/.test(n))return 'Buenos Aires';
+  return PROVS.find(x=>nrm(x)===n)||String(v).trim()}
+const cp4=v=>((String(v||'').match(/\d{4}/)||[''])[0]);
+function dirCompleta(c){return [c.dir,c.loc,c.prov==='CABA'?'CABA':c.prov,c.cp].filter(Boolean).join(', ')}
+const GEO={ok:['ok','validado'],revisar:['warn','revisar'],manual:['','marcado a mano'],nf:['late','no encontrado']};
+function geoTag(c){if(c.sinUbicar)return '<span class="tag late">sin ubicar</span>';const g=GEO[c.geo];
+  return g?`<span class="tag ${g[0]}" title="${h(c.geoMsg||'')}">${g[1]}</span>`:'<span class="tag" title="Tocá Geolocalizar para validar el punto">sin validar</span>'}
+// Busca el domicilio con localidad, provincia y CP, elige el resultado que mejor coincide y valida cada dato contra el mapa.
+async function geoCli(c){
+  const st=c.prov==='CABA'?'Ciudad Autónoma de Buenos Aires':c.prov;
+  const base='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=ar&accept-language=es';
+  const qs=[];
+  if(c.dir&&(c.loc||c.prov))qs.push(base+'&street='+encodeURIComponent(c.dir)+'&city='+encodeURIComponent(c.prov==='CABA'?'Buenos Aires':(c.loc||''))+(st?'&state='+encodeURIComponent(st):''));
+  qs.push(base+'&q='+encodeURIComponent([c.dir,c.loc,st,cp4(c.cp)].filter(Boolean).join(', ')));
+  if(c.prov==='CABA'&&c.loc)qs.push(base+'&q='+encodeURIComponent([c.dir,c.loc,'Buenos Aires'].filter(Boolean).join(', ')));
+  let best=null;
+  let fallo=0;for(const u of qs){let r=[];try{r=await tfetch(u,9000)}catch(e){fallo++;continue}for(const x of r){const v=validarGeo(c,x);if(!best||v.score>best.v.score)best={x,v}}if(best&&best.v.score>=3)break;await sleep(1000)}
+  if(!best&&fallo===qs.length)throw new Error('sin servicio');
+  if(!best){c.geo='nf';c.geoMsg='No se encontró el domicilio. Revisá calle y número, o marcalo en el mapa.';return c}
+  const {x,v}=best;c.lat=+(+x.lat).toFixed(6);c.lng=+(+x.lon).toFixed(6);delete c.sinUbicar;
+  if(!c.cp&&v.cpMapa){c.cp=v.cpMapa;v.notas.push('CP completado desde el mapa')}
+  c.geo=v.fallas.length?'revisar':'ok';c.geoMsg=(v.fallas.concat(v.notas)).join('. ')||'Domicilio, localidad, provincia y CP coinciden con el mapa.';c.geoDir=x.display_name;
+  return c}
+function validarGeo(c,x){
+  const a=x.address||{},fallas=[],notas=[];let score=0;
+  const lugares=[a.suburb,a.city_district,a.neighbourhood,a.quarter,a.city,a.town,a.village,a.municipality,a.county,a.state_district].map(nrm).filter(Boolean);
+  const est=nrm(a.state),esCaba=/autonoma de buenos aires/.test(est)||(nrm(a.city)==='buenos aires'&&!/provincia/.test(est)&&est!=='buenos aires');
+  if(c.prov){const ok=c.prov==='CABA'?esCaba:(!esCaba&&est.replace(/^provincia de /,'')===nrm(c.prov));if(ok)score+=2;else fallas.push('Provincia distinta (el mapa dice '+(a.state||'sin dato')+')')}
+  if(c.loc){const l=nrm(c.loc);if(lugares.some(z=>z===l||z.includes(l)||l.includes(z)))score+=1;else fallas.push('La localidad no coincide (el mapa dice '+([a.suburb,a.city,a.town,a.village].filter(Boolean)[0]||'sin dato')+')')}
+  const cpMapa=cp4(a.postcode);
+  if(c.cp&&cp4(c.cp)){if(cpMapa){if(cpMapa===cp4(c.cp))score+=1;else fallas.push('CP distinto (el mapa dice '+cpMapa+')')}else notas.push('El mapa no tiene CP para ese punto')}
+  if(a.house_number)score+=1;else notas.push('Ubicado a nivel calle o barrio, sin la altura exacta: confirmalo en el mapa');
+  if(a.road&&c.dir&&nrm(c.dir).includes(nrm(a.road).split(' ').pop()))score+=1;
+  return {score,fallas,notas,cpMapa:cpMapa?(c.prov==='CABA'?'C':c.prov==='Buenos Aires'?'B':'')+cpMapa:''};
+}
+async function geolocalizar(i){
+  const c=S.cli[i];if(!c.dir||!c.loc||!c.prov){toast('Completá domicilio, localidad y provincia (y el CP si lo tenés)');return}
+  if(!online){$('#cstat').textContent='El buscador de direcciones no está disponible en esta vista. Marcá el punto en el mapa o cargá latitud y longitud.';return}
+  $('#cstat').textContent='Geolocalizando “'+dirCompleta(c)+'”…';
+  try{await geoCli(c)}catch(err){$('#cstat').textContent='El buscador de direcciones no respondió. Probá de nuevo en un momento o marcá el punto en el mapa.';return}
+  save();renderCli();drawClientes(c,true);renderPed();refreshAll();
+  $('#cstat').innerHTML=(c.geo==='ok'?'<b style="color:var(--greenT)">Validado.</b> ':c.geo==='revisar'?'<b style="color:var(--amberT)">Revisá:</b> ':'<b style="color:var(--redT)">No encontrado.</b> ')+h(c.geoMsg.replace(/\.?$/,'.'))+(c.geo==='revisar'?' Si el punto está bien, dejalo; si no, usá “Marcar”.':'');
+}
+function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',l:'Domicilio (calle y número)'},{k:'loc',l:'Localidad'},{k:'prov',l:'Provincia',t:'sel',o:selProv},{k:'cp',l:'CP',c:'sh'},{k:'_g',l:'Ubicación',ro:geoTag},{k:'lat',l:'Latitud',t:'num'},{k:'lng',l:'Longitud',t:'num'},{k:'_',l:'Zona',ro:c=>c.sinUbicar?'—':h(zonaDe(c.lat,c.lng).nombre)},{k:'desde',l:'Recibe desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'descarga',l:'Min. extra en cliente',t:'num',c:'sh'},{k:'accesoMaxPbt',l:'Acceso PBT máx',t:'num'}],
+  {extra:(c,i)=>`<button class="btn sm" data-geo="${i}">Geolocalizar</button> <button class="btn sm ${pickCli===i?'on':''}" data-pick="${i}">Marcar</button>`,
+   after:(o,k)=>{if(o&&(k==='lat'||k==='lng')){delete o.sinUbicar;o.geo='manual';o.geoMsg='Coordenadas cargadas a mano'}
+     if(o&&['dir','loc','prov','cp'].includes(k)&&o.geo){delete o.geo;o.geoMsg=''}
+     if(['lat','lng','dir','loc','prov','cp'].includes(k)||!o)setTimeout(renderCli,0);drawClientes();renderPed();refreshAll()},
    canDel:c=>S.ped.some(p=>p.cliId===c.id)?'El cliente tiene pedidos':'',
    click:async e=>{
      const g=e.target.dataset.geo,pk=e.target.dataset.pick;
      if(pk!=null){pickCli=pickCli===+pk?null:+pk;renderCli();if(pickCli!=null){$('#cstat').textContent='Tocá el mapa para ubicar a '+S.cli[pickCli].nombre;if(cmap&&innerWidth<900)$('#cmapbox').scrollIntoView({behavior:'smooth'})}else $('#cstat').textContent='';return}
-     if(g!=null){const c=S.cli[+g];if(!c.dir){toast('Cargá la dirección primero');return}
-       $('#cstat').textContent='Buscando “'+c.dir+'”…';
-       try{const r=await tfetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&q='+encodeURIComponent(c.dir),9000);
-         if(!r.length){$('#cstat').textContent='No se encontró la dirección. Probá agregar localidad o marcala en el mapa.';return}
-         c.lat=+(+r[0].lat).toFixed(6);c.lng=+(+r[0].lon).toFixed(6);delete c.sinUbicar;save();renderCli();drawClientes(c);refreshAll();$('#cstat').textContent='Ubicado: '+r[0].display_name;
-       }catch(err){$('#cstat').textContent='El buscador de direcciones no está disponible en esta vista. Marcá el punto en el mapa o cargá latitud y longitud.'}}
+     if(g!=null)await geolocalizar(+g);
    }})}
-function onCmapClick(e){if(pickCli==null)return;const c=S.cli[pickCli];c.lat=+e.latlng.lat.toFixed(6);c.lng=+e.latlng.lng.toFixed(6);delete c.sinUbicar;pickCli=null;save();renderCli();drawClientes();refreshAll();$('#cstat').textContent=c.nombre+' ubicado en '+h(zonaDe(c.lat,c.lng).nombre)+'.'}
-function drawClientes(focus){
+function onCmapClick(e){if(pickCli==null)return;const c=S.cli[pickCli];c.lat=+e.latlng.lat.toFixed(6);c.lng=+e.latlng.lng.toFixed(6);delete c.sinUbicar;c.geo='manual';c.geoMsg='Punto marcado a mano en el mapa';pickCli=null;save();renderCli();drawClientes();refreshAll();$('#cstat').textContent=c.nombre+' ubicado en '+h(zonaDe(c.lat,c.lng).nombre)+'.'}
+function drawClientes(focus,abrir){
   if(!cmap)return;clayer.clearLayers();drawZonas(clayer);
   S.depos.forEach(d=>L.marker([d.lat,d.lng],{icon:pinIcon('DEP','#0e1b2e','dep',30)}).bindPopup('<b>'+h(d.nombre)+'</b>').addTo(clayer));
-  S.cli.forEach((c,i)=>L.marker([c.lat,c.lng],{icon:pinIcon(i+1,'#0a7fa0','',22)}).bindPopup('<b>'+h(c.nombre)+'</b><br>'+h(c.dir)+'<br>'+h(zonaDe(c.lat,c.lng).nombre)).addTo(clayer));
-  if(focus)cmap.setView([focus.lat,focus.lng],15);
+  S.cli.forEach((c,i)=>{const m=L.marker([c.lat,c.lng],{icon:pinIcon(i+1,c.geo==='revisar'?'#b7791f':c.geo==='nf'||c.sinUbicar?'#c53030':'#0a7fa0','',22)}).bindPopup('<b>'+h(c.nombre)+'</b><br>'+h(dirCompleta(c))+'<br>Zona: '+h(zonaDe(c.lat,c.lng).nombre)+'<br>'+geoTag(c)+(c.geoMsg?'<br><small>'+h(c.geoMsg)+'</small>':'')+(c.geoDir?'<br><small style="color:#667">Mapa: '+h(c.geoDir)+'</small>':'')).addTo(clayer);if(abrir&&c===focus)setTimeout(()=>m.openPopup(),350)});
+  if(focus)cmap.setView([focus.lat,focus.lng],16);
 }
-$('#cnew').onclick=()=>{const d=depoSel();S.cli.push({id:uid('C'),nombre:'Cliente nuevo',dir:'',lat:+d.lat,lng:+d.lng,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0});save();renderCli();drawClientes()};
+$('#cnew').onclick=()=>{const d=depoSel();S.cli.push({id:uid('C'),nombre:'Cliente nuevo',dir:'',loc:'',prov:d.prov||'CABA',cp:'',lat:+d.lat,lng:+d.lng,sinUbicar:true,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0});save();renderCli();drawClientes()};
 
 /* ---------- Depósitos ---------- */
 let dmap=null,dlayer=null,pickDep=null;
@@ -1009,8 +1061,8 @@ const IMP={
     ref:{zonaId:v=>{const z=S.zonas.find(x=>norm(x.nombre)===norm(v)||x.id===v);return z?z.id:null},tipoId:v=>{const t=S.tipos.find(x=>norm(x.nombre)===norm(v)||x.id===v);return t?t.id:null}},refMsg:{zonaId:'zona inexistente',tipoId:'tipo de vehículo inexistente'},
     kf:o=>o.zonaId+'|'+o.tipoId,find:o=>S.tarifas.find(r=>r.zonaId===o.zonaId&&r.tipoId===o.tipoId),
     after:()=>{renderTar();renderPed();refreshAll()}},
-  cli:{t:'clientes',key:'nombre',list:()=>S.cli,cols:[['nombre','Cliente','t',1,['razonsocial','nombre']],['dir','Dirección','t',0,['domicilio','direccion']],['lat','Latitud','n',0,['lat']],['lng','Longitud','n',0,['lng','lon','long']],['desde','Recibe desde','h',0,['desde','ventanadesde','horadesde']],['hasta','Recibe hasta','h',0,['hasta','ventanahasta','horahasta']],['descarga','Min. extra en cliente','n',0,['descarga','mindescarga','minutosdedescarga']],['accesoMaxPbt','Acceso PBT máx','n',0,['accesopbt','pbtmax','accesomaxpbt']]],
-    nuevo:()=>({id:uid('C'),nombre:'',dir:'',lat:null,lng:null,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0}),after:()=>geoPendientes('cli')},
+  cli:{t:'clientes',key:'nombre',list:()=>S.cli,cols:[['nombre','Cliente','t',1,['razonsocial','nombre']],['dir','Domicilio','t',0,['domicilio','direccion','calleynumero','calle']],['loc','Localidad','t',0,['localidad','ciudad','barrio','partido']],['prov','Provincia','t',0,['provincia']],['cp','CP','t',0,['cp','codigopostal','cpa']],['lat','Latitud','n',0,['lat']],['lng','Longitud','n',0,['lng','lon','long']],['desde','Recibe desde','h',0,['desde','ventanadesde','horadesde']],['hasta','Recibe hasta','h',0,['hasta','ventanahasta','horahasta']],['descarga','Min. extra en cliente','n',0,['descarga','mindescarga','minutosdedescarga']],['accesoMaxPbt','Acceso PBT máx','n',0,['accesopbt','pbtmax','accesomaxpbt']]],
+    nuevo:()=>({id:uid('C'),nombre:'',dir:'',loc:'',prov:'',cp:'',lat:null,lng:null,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0}),after:()=>geoPendientes('cli')},
   bul:{t:'bultos',key:'nombre',list:()=>S.bul,cols:[['nombre','Bulto','t',1,['nombre','tipodebulto']],['taraKg','Tara kg','n',0,['tara']],['m3','Volumen m3','n',0,['m3','volumen']]],
     nuevo:()=>({id:uid('B'),nombre:'',taraKg:0,m3:0.02}),after:()=>{renderBul();renderArt();renderPed();refreshAll()}},
   art:{t:'artículos',key:'sku',list:()=>S.art,cols:[['sku','SKU','t',1,['codigo','cod']],['nombre','Artículo','t',0,['descripcion','nombre']],['bultoId','Bulto','r',0,['viajaen','tipodebulto','embalaje']],['uxb','Unidades por bulto','n',0,['uxb','unidadesporbulto']],['kgU','Kg por unidad','n',0,['kg','peso','kgunidad']],['frio','Frío','b',0,['refrigerado']]],
@@ -1072,7 +1124,7 @@ function aplicar(res){
   const spec=IMP[res.m];
   if(spec.lineas){let mx=S.ped.reduce((a,p)=>Math.max(a,+String(p.id).replace(/\D/g,'')||0),1000);
     for(const {g,dest} of res.items){if(dest){dest.cliId=g.cliId;dest.fecha=g.fecha;dest.lineas=g.lineas}else S.ped.push({id:g.id||'P-'+(++mx),cliId:g.cliId,fecha:g.fecha,lineas:g.lineas,estado:'pendiente'})}}
-  else for(const it of res.items){if(it.dest){if((res.m==='cli'||res.m==='dep')&&(it.o.lat!=null||it.o.lng!=null))delete it.dest.sinUbicar;Object.assign(it.dest,it.o)}else{const n=Object.assign(spec.nuevo(),it.o);if((res.m==='cli'||res.m==='dep')&&(n.lat==null||n.lng==null)){n.sinUbicar=true;n.lat=+depoSel().lat;n.lng=+depoSel().lng}spec.list().push(n)}}
+  else for(const it of res.items){if(res.m==='cli'){if(it.o.prov!=null)it.o.prov=normProv(it.o.prov);if(it.o.cp!=null)it.o.cp=String(it.o.cp).trim();if(it.dest&&['dir','loc','prov','cp'].some(k=>it.o[k]!=null&&it.o[k]!==it.dest[k]))delete it.dest.geo;if(it.o.lat!=null&&it.o.lng!=null)it.o.geo='manual'}if(it.dest){if((res.m==='cli'||res.m==='dep')&&(it.o.lat!=null||it.o.lng!=null))delete it.dest.sinUbicar;Object.assign(it.dest,it.o)}else{const n=Object.assign(spec.nuevo(),it.o);if((res.m==='cli'||res.m==='dep')&&(n.lat==null||n.lng==null)){n.sinUbicar=true;n.lat=+depoSel().lat;n.lng=+depoSel().lng}spec.list().push(n)}}
   save();spec.after();
 }
 const pend={};
@@ -1110,10 +1162,11 @@ async function geoPendientes(m){
   if(!online){stat.textContent=falt.length+' sin coordenadas quedaron en el depósito: ubicalos con “Marcar” o cargá latitud y longitud.';return}
   geoBusy=true;let ok=0;
   for(let i=0;i<falt.length;i++){const c=falt[i];stat.textContent='Ubicando direcciones '+(i+1)+' de '+falt.length+'…';
-    try{const r=await tfetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&q='+encodeURIComponent(c.dir),9000);if(r.length){c.lat=+(+r[0].lat).toFixed(6);c.lng=+(+r[0].lon).toFixed(6);delete c.sinUbicar;ok++}}catch(err){}
+    try{if(isC){await geoCli(c);if(!c.sinUbicar)ok++}else{const r=await tfetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&q='+encodeURIComponent(c.dir),9000);if(r.length){c.lat=+(+r[0].lat).toFixed(6);c.lng=+(+r[0].lon).toFixed(6);delete c.sinUbicar;ok++}}}catch(err){}
     await sleep(1100)}
   geoBusy=false;save();redraw();
-  stat.textContent='Ubicados '+ok+' de '+falt.length+'.'+(ok<falt.length?' Los que faltan están marcados “sin ubicar”: usá “Marcar”.':'');
+  const rv=isC?falt.filter(c=>c.geo==='revisar').length:0;
+  stat.textContent='Ubicados '+ok+' de '+falt.length+'.'+(rv?' '+rv+' quedaron en “revisar”: mirá el detalle en el mapa.':'')+(ok<falt.length?' Los que faltan están marcados “sin ubicar”: usá “Marcar”.':'');
 }
 
 /* ---------- Navegación ---------- */
