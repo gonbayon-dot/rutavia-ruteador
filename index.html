@@ -104,6 +104,18 @@ td.ro{white-space:nowrap;color:var(--mut)}
 .x:hover{color:var(--redT)}
 .x.arm{color:#fff;background:var(--red);font-size:13px}
 .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+#cmapbox.cmaptop{position:sticky;top:0;z-index:5;height:min(300px,36vh);margin:0 0 12px;border-radius:0 0 12px 12px;box-shadow:0 6px 14px -8px rgba(14,27,46,.35)}
+#cmapbox{position:relative}.mapstat{position:absolute;left:12px;right:60px;bottom:12px;z-index:1001;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.18);max-width:760px}.mapstat:empty{display:none}
+#ctable table{table-layout:fixed;min-width:1040px}
+#ctable th{white-space:normal;line-height:1.2;vertical-align:bottom}
+#ctable td input,#ctable td select{width:100%;min-width:0}
+#ctable td{padding:4px 3px}
+#ctable td.ro{white-space:normal;font-size:12px;line-height:1.3}
+#ctable td.ro .tag{margin-left:0}
+#ctable td:last-child{white-space:normal!important;text-align:right}
+#ctable td:last-child .btn{display:block;width:100%;margin:0 0 3px;padding:3px 4px;font-size:12px}
+#ctable td:last-child .btn[data-pick]{display:inline-block;width:calc(100% - 30px);margin:0}#ctable td:last-child .x{padding:0 4px;width:26px;vertical-align:middle}
+#ctable th:nth-child(1){width:13%}#ctable th:nth-child(2){width:14.5%}#ctable th:nth-child(3){width:10%}#ctable th:nth-child(4){width:10.5%}#ctable th:nth-child(5){width:6%}#ctable th:nth-child(6){width:11.5%}#ctable th:nth-child(7),#ctable th:nth-child(8){width:7.5%}#ctable th:nth-child(9){width:5%}#ctable th:nth-child(10){width:6%}#ctable th:nth-child(11){width:8.5%}
 #cmapbox,.mapside{position:sticky;top:10px;height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 #cmap,#dmap{height:100%}
 #dmap{background:light-dark(#e9eef2,#15263b)}
@@ -159,7 +171,7 @@ details li{margin:4px 0}
 .mapbox{height:52svh}
 .side{border-left:0}
 .two{grid-template-columns:minmax(0,1fr)}
-#cmapbox,.mapside{position:relative;height:340px;order:-1}
+#cmapbox:not(.cmaptop),.mapside{position:relative;height:340px;order:-1}
 .mode{margin-left:0}
 }
 @media(max-width:480px){.tm{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis b{font-size:18px}}
@@ -243,11 +255,10 @@ details li{margin:4px 0}
 
 <section class="view" id="v-clientes"><div class="wrap">
   <h2>Clientes</h2>
-  <p class="lead">Cargá el domicilio con localidad, provincia y CP y tocá “Geolocalizar”: el sistema busca el punto, lo muestra en el mapa y valida que la localidad, la provincia y el CP coincidan. Si algo no cierra queda en “revisar”, y podés corregirlo con “Marcar” tocando el mapa. La zona se calcula sola según la ubicación.</p>
-  <div class="two">
-    <div><div class="row" style="margin:0 0 10px"><button class="btn pri sm" id="cnew">+ Nuevo cliente</button><span class="impbar" data-m="cli"></span><span class="status" id="cstat" style="margin:0"></span></div><div class="impprev" data-m="cli" hidden></div><div id="ctable"></div></div>
-    <div id="cmapbox"><div id="cmap" aria-label="Mapa de clientes"></div></div>
-  </div>
+  <p class="lead">Completá domicilio, localidad, provincia y CP y tocá “Geolocalizar”: el punto aparece en el mapa y se valida contra los datos cargados. Si queda en “revisar”, corregilo con “Marcar” tocando el mapa. El mapa queda fijo arriba mientras recorrés la lista.</p>
+  <div class="row" style="margin:0 0 10px"><button class="btn pri sm" id="cnew">+ Nuevo cliente</button><span class="impbar" data-m="cli"></span></div><div class="impprev" data-m="cli" hidden></div>
+  <div id="cmapbox" class="cmaptop"><div id="cmap" aria-label="Mapa de clientes"></div><div id="cstat" class="mapstat" role="status"></div></div>
+  <div id="ctable"></div>
 </div></section>
 
 <section class="view" id="v-depositos"><div class="wrap">
@@ -833,7 +844,7 @@ async function geolocalizar(i){
   save();renderCli();drawClientes(c,true);renderPed();refreshAll();
   $('#cstat').innerHTML=(c.geo==='ok'?'<b style="color:var(--greenT)">Validado.</b> ':c.geo==='revisar'?'<b style="color:var(--amberT)">Revisá:</b> ':'<b style="color:var(--redT)">No encontrado.</b> ')+h(c.geoMsg.replace(/\.?$/,'.'))+(c.geo==='revisar'?' Si el punto está bien, dejalo; si no, usá “Marcar”.':'');
 }
-function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',l:'Domicilio (calle y número)'},{k:'loc',l:'Localidad'},{k:'prov',l:'Provincia',t:'sel',o:selProv},{k:'cp',l:'CP',c:'sh'},{k:'_g',l:'Ubicación',ro:geoTag},{k:'lat',l:'Latitud',t:'num'},{k:'lng',l:'Longitud',t:'num'},{k:'_',l:'Zona',ro:c=>c.sinUbicar?'—':h(zonaDe(c.lat,c.lng).nombre)},{k:'desde',l:'Recibe desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'descarga',l:'Min. extra en cliente',t:'num',c:'sh'},{k:'accesoMaxPbt',l:'Acceso PBT máx',t:'num'}],
+function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',l:'Domicilio (calle y número)'},{k:'loc',l:'Localidad'},{k:'prov',l:'Provincia',t:'sel',o:selProv},{k:'cp',l:'CP',c:'sh'},{k:'_g',l:'Ubicación y zona',ro:c=>geoTag(c)+(c.sinUbicar?'':'<br>'+h(zonaDe(c.lat,c.lng).nombre)+'<br><span title="Latitud, longitud">'+(+c.lat).toFixed(4)+', '+(+c.lng).toFixed(4)+'</span>')},{k:'desde',l:'Recibe desde',t:'time'},{k:'hasta',l:'Recibe hasta',t:'time'},{k:'descarga',l:'Min. extra',t:'num',c:'sh'},{k:'accesoMaxPbt',l:'PBT máx. acceso',t:'num'}],
   {extra:(c,i)=>`<button class="btn sm" data-geo="${i}">Geolocalizar</button> <button class="btn sm ${pickCli===i?'on':''}" data-pick="${i}">Marcar</button>`,
    after:(o,k)=>{if(o&&(k==='lat'||k==='lng')){delete o.sinUbicar;o.geo='manual';o.geoMsg='Coordenadas cargadas a mano'}
      if(o&&['dir','loc','prov','cp'].includes(k)&&o.geo){delete o.geo;o.geoMsg=''}
@@ -841,7 +852,7 @@ function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',
    canDel:c=>S.ped.some(p=>p.cliId===c.id)?'El cliente tiene pedidos':'',
    click:async e=>{
      const g=e.target.dataset.geo,pk=e.target.dataset.pick;
-     if(pk!=null){pickCli=pickCli===+pk?null:+pk;renderCli();if(pickCli!=null){$('#cstat').textContent='Tocá el mapa para ubicar a '+S.cli[pickCli].nombre;if(cmap&&innerWidth<900)$('#cmapbox').scrollIntoView({behavior:'smooth'})}else $('#cstat').textContent='';return}
+     if(pk!=null){pickCli=pickCli===+pk?null:+pk;renderCli();if(pickCli!=null){$('#cstat').textContent='Tocá el mapa para ubicar a '+S.cli[pickCli].nombre;}else $('#cstat').textContent='';return}
      if(g!=null)await geolocalizar(+g);
    }})}
 function onCmapClick(e){if(pickCli==null)return;const c=S.cli[pickCli];c.lat=+e.latlng.lat.toFixed(6);c.lng=+e.latlng.lng.toFixed(6);delete c.sinUbicar;c.geo='manual';c.geoMsg='Punto marcado a mano en el mapa';pickCli=null;save();renderCli();drawClientes();refreshAll();$('#cstat').textContent=c.nombre+' ubicado en '+h(zonaDe(c.lat,c.lng).nombre)+'.'}
