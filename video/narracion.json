@@ -1,0 +1,17 @@
+[
+  {"id":"intro","n":"","t":"Esto es Rutavia, el ruteador para empresas de transporte y distribución. Te muestro cómo pasar de los pedidos del día a las hojas de ruta en pocos minutos."},
+  {"id":"clientes","n":"1","t":"Primero cargás tus maestros. Los clientes quedan ubicados en el mapa, con su ventana horaria de entrega y sus restricciones de acceso."},
+  {"id":"depositos","n":"1","t":"Después, los depósitos de salida, con su ubicación y su horario."},
+  {"id":"vehiculos","n":"1","t":"Y los tipos de vehículo: capacidad en kilos y metros cúbicos, máximo de paradas, velocidad promedio y costos. Con eso se calcula el tiempo real de cada viaje."},
+  {"id":"tarifas","n":"1","t":"El tarifario se define por zona y por tipo de vehículo, con su mínimo o aforo."},
+  {"id":"importar","n":"2","t":"Todo se puede importar desde Excel. Antes de guardar, ves una vista previa con los registros nuevos y los errores de cada fila."},
+  {"id":"pedido","n":"2","t":"Cada pedido calcula solo los bultos, los kilos, los metros cúbicos y la tarifa."},
+  {"id":"armar","n":"3","t":"Para armar los viajes elegís el depósito, la fecha y los vehículos, y Rutavia traza las rutas sobre el mapa real."},
+  {"id":"reglas","n":"3","t":"Respeta la capacidad, el frío, las zonas restringidas, las ventanas horarias y el máximo de paradas de cada vehículo."},
+  {"id":"detalle","n":"3","t":"Para cada viaje ves los kilómetros, la hora de llegada a cada cliente, el costo, la tarifa y el margen."},
+  {"id":"corte","n":"4","t":"Si hay un corte de calle, lo marcás en el mapa y el sistema recalcula el recorrido y te muestra el desvío."},
+  {"id":"confirmar","n":"5","t":"Cuando está todo listo, confirmás los viajes y se generan las hojas de ruta."},
+  {"id":"pdf","n":"5","t":"Cada chofer recibe su hoja de ruta en PDF, con el orden de entregas, los horarios, la carga y el lugar para la firma del cliente."},
+  {"id":"enviar","n":"5","t":"Y se la mandás directo por WhatsApp desde el celular."},
+  {"id":"fin","n":"","t":"Rutavia. Menos kilómetros, más entregas."}
+]

@@ -1,0 +1,6 @@
+Pedido,Fecha,Cliente,SKU,Cantidad
+P-2001,15/12/2026,Kiosco Central,AGU-2000,24
+P-2001,15/12/2026,Kiosco Central,YER-1000,10
+,15/12/2026,Bar Puerto Madero,HEL-1000,12
+P-2002,15/12/2026,Cliente Fantasma,AGU-2000,5
+P-2003,15/12/2026,Kiosco Central,NOEXISTE,5
