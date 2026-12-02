@@ -103,8 +103,9 @@ td.ro{white-space:nowrap;color:var(--mut)}
 .x:hover{color:var(--redT)}
 .x.arm{color:#fff;background:var(--red);font-size:13px}
 .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
-#cmapbox{position:sticky;top:10px;height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-#cmap{height:100%}
+#cmapbox,.mapside{position:sticky;top:10px;height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+#cmap,#dmap{height:100%}
+#dmap{background:light-dark(#e9eef2,#15263b)}
 .lines{background:var(--panel)}
 .impbar{flex-basis:100%;order:-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:color-mix(in srgb,var(--cyan) 9%,var(--bg));border:1px dashed var(--cyanT);border-radius:10px;padding:10px 12px;margin-bottom:4px}
 .impbar b{margin-right:4px}
@@ -157,7 +158,7 @@ details li{margin:4px 0}
 .mapbox{height:52svh}
 .side{border-left:0}
 .two{grid-template-columns:minmax(0,1fr)}
-#cmapbox{position:relative;height:340px;order:-1}
+#cmapbox,.mapside{position:relative;height:340px;order:-1}
 .mode{margin-left:0}
 }
 @media(max-width:480px){.tm{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis b{font-size:18px}}
@@ -174,9 +175,10 @@ details li{margin:4px 0}
     <button role="tab" data-v="viajes" aria-selected="false">Viajes</button>
     <button role="tab" data-v="pedidos" aria-selected="false">Pedidos</button>
     <button role="tab" data-v="clientes" aria-selected="false">Clientes</button>
+    <button role="tab" data-v="depositos" aria-selected="false">Depósitos</button>
     <button role="tab" data-v="vehiculos" aria-selected="false">Vehículos</button>
     <button role="tab" data-v="articulos" aria-selected="false">Artículos y bultos</button>
-    <button role="tab" data-v="tarifas" aria-selected="false">Tarifas, zonas y parámetros</button>
+    <button role="tab" data-v="tarifas" aria-selected="false">Tarifario, zonas y parámetros</button>
   </nav>
 </header>
 
@@ -186,6 +188,7 @@ details li{margin:4px 0}
     <div class="box">
       <h2>Armar viajes del día</h2>
       <div class="f2">
+        <label style="grid-column:1/-1">Depósito de salida<select id="depoSel"></select></label>
         <label>Fecha de reparto<input type="date" id="fecha"></label>
         <label>Salida del depósito<input type="time" id="salida"></label>
       </div>
@@ -246,11 +249,24 @@ details li{margin:4px 0}
   </div>
 </div></section>
 
+<section class="view" id="v-depositos"><div class="wrap">
+  <h2>Depósitos</h2>
+  <p class="lead">Puntos de salida y regreso de los viajes. Ubicalos buscando la dirección o con “Marcar” y el mapa. El horario sirve para avisar si un viaje vuelve después del cierre.</p>
+  <div class="two">
+    <div><div class="row" style="margin:0 0 10px"><button class="btn pri sm" id="dnew">+ Nuevo depósito</button><span class="impbar" data-m="dep"></span><span class="status" id="dstat2" style="margin:0"></span></div><div class="impprev" data-m="dep" hidden></div><div id="dtable"></div></div>
+    <div id="dmapbox" class="mapside"><div id="dmap" aria-label="Mapa de depósitos"></div></div>
+  </div>
+</div></section>
+
 <section class="view" id="v-vehiculos"><div class="wrap">
-  <h2>Vehículos</h2>
-  <p class="lead">Capacidad en kg y m³, peso bruto total (PBT) para restricciones de zona y acceso, frío, y costos para calcular cada viaje.</p>
+  <h2>Tipos de vehículo y parámetros de transporte</h2>
+  <p class="lead">Cada tipo define capacidad, cuántas paradas puede hacer y cómo se calcula el tiempo: velocidad promedio en ciudad y en conurbano/ruta, minutos fijos por parada, minutos por bulto y jornada máxima. También sus costos. El ruteo usa estos valores para cada vehículo.</p>
+  <div class="row" style="margin:0 0 10px"><button class="btn pri sm" id="tnew">+ Nuevo tipo</button><span class="impbar" data-m="tip"></span></div><div class="impprev" data-m="tip" hidden></div>
+  <div id="ttable"></div>
+  <div class="sec"><h2>Flota</h2>
+  <p class="lead">Cada vehículo toma la capacidad y los parámetros de su tipo. Acá se indica si tiene equipo de frío, su depósito base y el chofer.</p>
   <div class="row" style="margin:0 0 10px"><button class="btn pri sm" id="vnew">+ Nuevo vehículo</button><span class="impbar" data-m="veh"></span></div><div class="impprev" data-m="veh" hidden></div>
-  <div id="vtable"></div>
+  <div id="vtable"></div></div>
 </div></section>
 
 <section class="view" id="v-articulos"><div class="wrap">
@@ -264,10 +280,14 @@ details li{margin:4px 0}
 </div></section>
 
 <section class="view" id="v-tarifas"><div class="wrap">
-  <h2>Zonas y tarifario</h2>
-  <p class="lead">Tarifa por entrega = máximo entre el mínimo y (fijo + $ por bulto + $ por kg), con recargo por frío. Microcentro y CABA se detectan por polígono; el conurbano se divide en norte, oeste y sur.</p>
+  <h2>Tarifario por zona y tipo de vehículo</h2>
+  <p class="lead">Precio de cada entrega según la zona del cliente y el tipo de vehículo que la lleva: máximo entre el mínimo (aforo) y fijo + $ por bulto + $ por kg, con recargo por frío.</p>
+  <div class="row" style="margin:0 0 10px"><span class="impbar" data-m="tar"></span></div><div class="impprev" data-m="tar" hidden></div>
+  <div id="rtable"></div>
+  <div class="sec"><h2>Zonas</h2>
+  <p class="lead">Microcentro y CABA se detectan por polígono; el conurbano se divide en norte, oeste y sur. Las zonas urbanas usan la velocidad de ciudad del tipo de vehículo; el factor de tránsito alarga el tiempo en esa zona.</p>
   <div class="row" style="margin:0 0 10px"><span class="impbar" data-m="zon"></span></div><div class="impprev" data-m="zon" hidden></div>
-  <div id="ztable"></div>
+  <div id="ztable"></div></div>
   <div class="sec"><h2>Parámetros</h2><div class="box" style="max-width:900px"><div class="f2" id="params"></div></div></div>
   <div class="sec"><h2>Datos</h2><div class="row">
     <button class="btn" id="exp">Exportar todo (JSON)</button>
@@ -285,6 +305,7 @@ const OSRM='https://router.project-osrm.org';
 const COLORS=['#0ea5d0','#1fa874','#e08a1e','#7c6cf0','#d4529b','#3b82f6','#8a6d3b'];
 const $=s=>document.querySelector(s);
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId=(list,id)=>list.find(o=>o.id===id);
 const uid=p=>p+Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,5);
 const ars=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
 const n1=v=>(+v||0).toLocaleString('es-AR',{maximumFractionDigits:1});
@@ -299,16 +320,26 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');cl
 function demo(){
   const f=today();
   const zonas=[
-    {id:'MIC',nombre:'Microcentro',restringida:true,maxPbt:3500,desde:'07:00',hasta:'20:00',vel:12,trafico:1.6,fijo:14000,porBulto:700,porKg:95,minimo:22000,poly:[[-34.598,-58.385],[-34.598,-58.367],[-34.612,-58.367],[-34.612,-58.385]]},
-    {id:'CABA',nombre:'CABA',restringida:false,maxPbt:0,desde:'',hasta:'',vel:20,trafico:1.4,fijo:11000,porBulto:600,porKg:80,minimo:17000,poly:[[-34.536,-58.457],[-34.548,-58.498],[-34.583,-58.531],[-34.633,-58.531],[-34.660,-58.503],[-34.705,-58.462],[-34.660,-58.418],[-34.648,-58.365],[-34.615,-58.350],[-34.580,-58.370],[-34.560,-58.400]]},
-    {id:'GBN',nombre:'GBA Norte',regla:'norte',restringida:false,maxPbt:0,desde:'',hasta:'',vel:30,trafico:1.25,fijo:15000,porBulto:680,porKg:90,minimo:22000},
-    {id:'GBO',nombre:'GBA Oeste',regla:'oeste',restringida:false,maxPbt:0,desde:'',hasta:'',vel:30,trafico:1.25,fijo:15000,porBulto:680,porKg:90,minimo:22000},
-    {id:'GBS',nombre:'GBA Sur',regla:'sur',restringida:false,maxPbt:0,desde:'',hasta:'',vel:28,trafico:1.3,fijo:14500,porBulto:650,porKg:90,minimo:21000}];
+    {id:'MIC',nombre:'Microcentro',urbana:true,restringida:true,maxPbt:3500,desde:'07:00',hasta:'20:00',trafico:1.4,poly:[[-34.598,-58.385],[-34.598,-58.367],[-34.612,-58.367],[-34.612,-58.385]]},
+    {id:'CABA',nombre:'CABA',urbana:true,restringida:false,maxPbt:0,desde:'',hasta:'',trafico:1.1,poly:[[-34.536,-58.457],[-34.548,-58.498],[-34.583,-58.531],[-34.633,-58.531],[-34.660,-58.503],[-34.705,-58.462],[-34.660,-58.418],[-34.648,-58.365],[-34.615,-58.350],[-34.580,-58.370],[-34.560,-58.400]]},
+    {id:'GBN',nombre:'GBA Norte',regla:'norte',urbana:false,restringida:false,maxPbt:0,desde:'',hasta:'',trafico:1,},
+    {id:'GBO',nombre:'GBA Oeste',regla:'oeste',urbana:false,restringida:false,maxPbt:0,desde:'',hasta:'',trafico:1,},
+    {id:'GBS',nombre:'GBA Sur',regla:'sur',urbana:false,restringida:false,maxPbt:0,desde:'',hasta:'',trafico:1.05,}];
+  const tipos=[
+    {id:'T1',nombre:'Utilitario chico',capKg:650,capM3:3.2,pbt:1800,maxParadas:15,velUrbana:22,velRuta:38,minParada:5,minBulto:0.3,jornada:9,costoKm:450,costoFijo:45000,costoHora:9000},
+    {id:'T2',nombre:'Furgón',capKg:1500,capM3:10,pbt:3500,maxParadas:12,velUrbana:20,velRuta:35,minParada:6,minBulto:0.4,jornada:9,costoKm:650,costoFijo:70000,costoHora:9000},
+    {id:'T3',nombre:'Camión 3/4',capKg:4000,capM3:18,pbt:7000,maxParadas:10,velUrbana:17,velRuta:32,minParada:8,minBulto:0.4,jornada:10,costoKm:950,costoFijo:110000,costoHora:11000},
+    {id:'T4',nombre:'Chasis',capKg:8000,capM3:32,pbt:14000,maxParadas:8,velUrbana:15,velRuta:30,minParada:10,minBulto:0.5,jornada:10,costoKm:1300,costoFijo:160000,costoHora:12000}];
   const veh=[
-    {id:'V1',patente:'AG 214 KD',tipo:'Utilitario chico',capKg:650,capM3:3.2,pbt:1800,frio:false,costoKm:450,costoFijo:45000,activo:true,chofer:'Martín Gómez',tel:'11 5555-0101'},
-    {id:'V2',patente:'AF 803 LS',tipo:'Furgón isotérmico',capKg:1500,capM3:10,pbt:3500,frio:true,costoKm:650,costoFijo:70000,activo:true,chofer:'Laura Sosa',tel:'11 5555-0102'},
-    {id:'V3',patente:'AE 557 RT',tipo:'Camión 3/4 refrigerado',capKg:4000,capM3:18,pbt:7000,frio:true,costoKm:950,costoFijo:110000,activo:true,chofer:'Diego Ríos',tel:'11 5555-0103'},
-    {id:'V4',patente:'AD 390 PM',tipo:'Chasis',capKg:8000,capM3:32,pbt:14000,frio:false,costoKm:1300,costoFijo:160000,activo:false,chofer:'',tel:''}];
+    {id:'V1',patente:'AG 214 KD',tipoId:'T1',frio:false,depoId:'D1',activo:true,chofer:'Martín Gómez',tel:'11 5555-0101'},
+    {id:'V2',patente:'AF 803 LS',tipoId:'T2',frio:true,depoId:'D1',activo:true,chofer:'Laura Sosa',tel:'11 5555-0102'},
+    {id:'V3',patente:'AE 557 RT',tipoId:'T3',frio:true,depoId:'',activo:true,chofer:'Diego Ríos',tel:'11 5555-0103'},
+    {id:'V4',patente:'AD 390 PM',tipoId:'T4',frio:false,depoId:'D2',activo:true,chofer:'Pablo Herrera',tel:'11 5555-0104'}];
+  const depos=[
+    {id:'D1',nombre:'Depósito Barracas (ejemplo)',dir:'Barracas, CABA',lat:-34.6450,lng:-58.3870,abre:'06:00',cierra:'19:00'},
+    {id:'D2',nombre:'Depósito Villa Martelli (ejemplo)',dir:'Villa Martelli, Vicente López',lat:-34.5520,lng:-58.5070,abre:'06:00',cierra:'18:00'}];
+  const base={MIC:[14000,700,95,22000],CABA:[11000,600,80,17000],GBN:[15000,680,90,22000],GBO:[15000,680,90,22000],GBS:[14500,650,90,21000]},fac={T1:1,T2:1.15,T3:1.35,T4:1.6};
+  const tarifas=[];for(const z of zonas)for(const t of tipos){const b=base[z.id];const k=fac[t.id];tarifas.push({zonaId:z.id,tipoId:t.id,fijo:Math.round(b[0]*k/100)*100,porBulto:b[1],porKg:b[2],minimo:Math.round(b[3]*k/100)*100})}
   const bul=[
     {id:'B1',nombre:'Pack termocontraído',taraKg:0.2,m3:0.014},
     {id:'B2',nombre:'Caja grande',taraKg:0.8,m3:0.045},
@@ -368,12 +399,28 @@ function demo(){
     P('P-1016','C16',[L_('A9',24),L_('A1',24)]),
     P('P-1017','C17',[L_('A2',24),L_('A5',12)]),
     P('P-1018','C18',[L_('A1',36),L_('A3',10)])];
-  return {v:1,cfg:{fecha:f,salida:'07:30',depo:{nombre:'Depósito Barracas (ejemplo)',lat:-34.6450,lng:-58.3870},minBulto:0.4,frioPct:15,pico:1.3,choferHora:9000,jornada:9,penTarde:2000},zonas,veh,cli,bul,art,ped,inc:[],viajes:[]};
+  return {v:2,cfg:{fecha:f,salida:'07:30',depoId:'D1',frioPct:15,pico:1.3,penTarde:2000},zonas,tipos,veh,depos,tarifas,cli,bul,art,ped,inc:[],viajes:[]};
 }
 
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(!S||S.v!==1)S=demo();
+function migrar(o){
+  if(!o||typeof o!=='object')return null;if(o.v===2)return o;if(o.v!==1)return null;
+  const c=o.cfg,d=c.depo||{nombre:'Depósito',lat:-34.645,lng:-58.387};
+  o.depos=[{id:'D1',nombre:d.nombre,dir:'',lat:+d.lat,lng:+d.lng,abre:'06:00',cierra:'20:00'}];c.depoId='D1';
+  o.tipos=[];
+  for(const v of o.veh){let t=o.tipos.find(x=>x.nombre===(v.tipo||'Vehículo')&&x.capKg===v.capKg);
+    if(!t){t={id:uid('T'),nombre:v.tipo||'Vehículo',capKg:+v.capKg||1000,capM3:+v.capM3||8,pbt:+v.pbt||3500,maxParadas:15,velUrbana:20,velRuta:35,minParada:5,minBulto:+c.minBulto||0.4,jornada:+c.jornada||9,costoKm:+v.costoKm||600,costoFijo:+v.costoFijo||60000,costoHora:+c.choferHora||9000};o.tipos.push(t)}
+    v.tipoId=t.id;v.depoId='';['tipo','capKg','capM3','pbt','costoKm','costoFijo'].forEach(k=>delete v[k])}
+  const TF={MIC:1.4,CABA:1.1,GBS:1.05};o.tarifas=[];
+  for(const z of o.zonas){z.urbana=!!z.poly;z.trafico=TF[z.id]||1;for(const t of o.tipos)o.tarifas.push({zonaId:z.id,tipoId:t.id,fijo:+z.fijo||0,porBulto:+z.porBulto||0,porKg:+z.porKg||0,minimo:+z.minimo||0});['vel','fijo','porBulto','porKg','minimo'].forEach(k=>delete z[k])}
+  ['depo','minBulto','jornada','choferHora'].forEach(k=>delete c[k]);o.v=2;return o;
+}
+S=migrar(S);if(!S)S=demo();
+const depoSel=()=>S.depos.find(d=>d.id===S.cfg.depoId)||S.depos[0]||{id:'',nombre:'Sin depósito',lat:-34.6037,lng:-58.3816};
+const tipoDe=v=>S.tipos.find(t=>t.id===v.tipoId)||S.tipos[0]||{};
+function vehFull(v){const t=tipoDe(v);return Object.assign({},t,v,{tipo:t.nombre||'',tipoId:v.tipoId,id:v.id})}
+function ensureTarifas(){for(const z of S.zonas)for(const t of S.tipos)if(!S.tarifas.some(r=>r.zonaId===z.id&&r.tipoId===t.id))S.tarifas.push({zonaId:z.id,tipoId:t.id,fijo:0,porBulto:0,porKg:0,minimo:0});S.tarifas=S.tarifas.filter(r=>byId(S.zonas,r.zonaId)&&byId(S.tipos,r.tipoId))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- Geometría y zonas ---------- */
@@ -384,7 +431,6 @@ function zonaDe(lat,lng){
   const r=lat>-34.585?'norte':lng<-58.5?'oeste':'sur';
   return S.zonas.find(z=>z.regla===r)||S.zonas[S.zonas.length-1];
 }
-const byId=(list,id)=>list.find(o=>o.id===id);
 
 /* ---------- Cálculo de pedidos y tarifas ---------- */
 function calcPedido(p){
@@ -392,8 +438,13 @@ function calcPedido(p){
   for(const l of p.lineas){const a=byId(S.art,l.artId);if(!a)continue;const b=byId(S.bul,a.bultoId)||{taraKg:0,m3:0};
     const nb=Math.ceil((+l.cant||0)/Math.max(1,+a.uxb||1));bultos+=nb;kg+=(+l.cant||0)*(+a.kgU||0)+nb*(+b.taraKg||0);m3+=nb*(+b.m3||0);if(a.frio)frio=true}
   const c=byId(S.cli,p.cliId);const z=c?zonaDe(c.lat,c.lng):null;
-  let tarifa=0;if(z){tarifa=Math.max(+z.minimo||0,(+z.fijo||0)+bultos*(+z.porBulto||0)+kg*(+z.porKg||0));if(frio)tarifa*=1+(+S.cfg.frioPct||0)/100}
-  return {bultos,kg,m3,frio,cli:c,zona:z,tarifa};
+  const r={bultos,kg,m3,frio,cli:c,zona:z};
+  const ts=S.tipos.map(t=>tarifaPara(r,t.id)).filter(x=>x>0);r.tarifaDesde=ts.length?Math.min(...ts):0;
+  return r;
+}
+function tarifaPara(c,tipoId){
+  if(!c.zona)return 0;const t=S.tarifas.find(r=>r.zonaId===c.zona.id&&r.tipoId===tipoId);if(!t)return 0;
+  let v=Math.max(+t.minimo||0,(+t.fijo||0)+c.bultos*(+t.porBulto||0)+c.kg*(+t.porKg||0));if(c.frio)v*=1+(+S.cfg.frioPct||0)/100;return v;
 }
 
 /* ---------- Servicios externos ---------- */
@@ -473,16 +524,15 @@ $('#incList').addEventListener('change',e=>{const i=e.target.dataset.if;if(i==nu
 let plan=null,M=null,nodes=null,planBusy=false,lastConf=null;
 const isPico=t=>{const hh=(t/60)%24;return (hh>=7&&hh<10)||(hh>=17&&hh<20)};
 function buildNodes(peds){
-  const d=S.cfg.depo;const dz=zonaDe(d.lat,d.lng);
+  const d=depoSel();const dz=zonaDe(d.lat,d.lng);
   return [{dep:true,lat:+d.lat,lng:+d.lng,zona:dz}].concat(peds.map(p=>{const c=calcPedido(p);return {p,c,lat:+c.cli.lat,lng:+c.cli.lng,zona:c.zona}}));
 }
 function matrixOffline(N){
-  const d=[],t=[];for(let i=0;i<N.length;i++){d.push([]);t.push([]);for(let j=0;j<N.length;j++){const km=i===j?0:hav(N[i],N[j])*1.3;d[i].push(km);t[i].push(km/Math.max(5,+N[j].zona.vel||25)*60)}}
-  return {d,t,real:false};
+  const d=[];for(let i=0;i<N.length;i++){d.push([]);for(let j=0;j<N.length;j++)d[i].push(i===j?0:hav(N[i],N[j])*1.3)}
+  return {d,real:false};
 }
 function matrixFrom(j,N){
-  const d=j.distances.map(r=>r.map(x=>(x||0)/1000)),t=j.durations.map((r,i)=>r.map((x,k)=>(x||0)/60*(+N[k].zona.trafico||1)));
-  return {d,t,real:true};
+  return {d:j.distances.map(r=>r.map(x=>(x||0)/1000)),real:true};
 }
 function feas(node,v){
   const c=node.c;
@@ -497,16 +547,16 @@ function leg(i,j){const k=i+'-'+j;if(!legCache.has(k))legCache.set(k,legInc(node
 function sim(route,v,useInc){
   if(!route.length)return {obj:0,cost:0,km:0,min:0,late:0,legs:[],fin:toMin(S.cfg.salida)};
   const cfg=S.cfg,t0=toMin(cfg.salida);let t=t0,km=0,late=0,prev=0;const legs=[];
-  const go=(i,j)=>{const a=useInc&&S.inc.length?leg(i,j):null;const dk=M.d[i][j]+(a?a.extraKm:0);const bt=M.t[i][j]+(a&&a.extraKm?a.extraKm/Math.max(5,+nodes[j].zona.vel||25)*60:0);const tt=bt*(isPico(t)?+cfg.pico||1:1)*(a?a.factor:1);return {dk,tt,via:a?a.via:[]}};
+  const go=(i,j)=>{const a=useInc&&S.inc.length?leg(i,j):null;const dk=M.d[i][j]+(a?a.extraKm:0);const z=nodes[j].zona;const vel=Math.max(5,+(z.urbana?v.velUrbana:v.velRuta)||25);const tt=dk/vel*60*(+z.trafico||1)*(isPico(t)?+cfg.pico||1:1)*(a?a.factor:1);return {dk,tt,via:a?a.via:[]}};
   for(const idx of route){
     const g=go(prev,idx);km+=g.dk;const arr=t+g.tt;const c=nodes[idx].c.cli;
     const w0=c.desde?toMin(c.desde):0,w1=c.hasta?toMin(c.hasta):1e9;const st=Math.max(arr,w0);const lt=Math.max(0,arr-w1);late+=lt;
-    const svc=(+c.descarga||0)+nodes[idx].c.bultos*(+cfg.minBulto||0);
+    const svc=(+v.minParada||0)+(+c.descarga||0)+nodes[idx].c.bultos*(+v.minBulto||0);
     legs.push({idx,km:g.dk,viaje:g.tt,arr,ini:st,espera:st-arr,tarde:lt,fin:st+svc,via:g.via});t=st+svc;prev=idx;
   }
   const g=go(prev,0);km+=g.dk;t+=g.tt;legs.push({idx:0,km:g.dk,viaje:g.tt,arr:t,via:g.via});
-  const min=t-t0;const cost=(+v.costoFijo||0)+km*(+v.costoKm||0)+min/60*(+cfg.choferHora||0);
-  const over=Math.max(0,min-(+cfg.jornada||24)*60);
+  const min=t-t0;const cost=(+v.costoFijo||0)+km*(+v.costoKm||0)+min/60*(+v.costoHora||0);
+  const over=Math.max(0,min-(+v.jornada||24)*60);
   return {obj:cost+late*(+cfg.penTarde||0)+over*5*(+cfg.penTarde||0)/2,cost,km,min,late,over,legs,fin:t};
 }
 function twoOpt(r,v){
@@ -515,15 +565,24 @@ function twoOpt(r,v){
     for(let i=0;i<r.length-1;i++)for(let j=i+1;j<r.length;j++){const t=r.slice(0,i).concat(r.slice(i,j+1).reverse(),r.slice(j+1));const o=sim(t,v,true).obj;if(o<best-1){r=t;best=o;imp=true}}}
   return r;
 }
+const maxP=v=>+v.maxParadas>0?+v.maxParadas:999;
 function solve(vehs){
+  const o0=nodes[0],ang=i=>Math.atan2(nodes[i].lat-o0.lat,nodes[i].lng-o0.lng);
+  const sorts=[(a,b)=>a.ok-b.ok||b.far-a.far,(a,b)=>a.ok-b.ok||a.ang-b.ang,(a,b)=>a.ok-b.ok||b.kg-a.kg,(a,b)=>a.ok-b.ok||a.far-b.far];
+  let best=null;
+  for(const srt of sorts){const sol=solveOnce(vehs,srt,ang);const tot=sol.routes.reduce((a,r,k)=>a+sim(r,vehs[k],true).obj,0)+sol.unas.length*1e9;sol.tot=tot;if(!best||tot<best.tot)best=sol}
+  return best;
+}
+function solveOnce(vehs,srt,ang){
   const routes=vehs.map(()=>[]),load=vehs.map(()=>({kg:0,m3:0})),unas=[];
-  const order=[];for(let i=1;i<nodes.length;i++){const ok=vehs.filter(v=>!feas(nodes[i],v));order.push({i,ok:ok.length,far:M.d[0][i]})}
-  order.sort((a,b)=>a.ok-b.ok||b.far-a.far);
+  const order=[];for(let i=1;i<nodes.length;i++){const ok=vehs.filter(v=>!feas(nodes[i],v));order.push({i,ok:ok.length,far:M.d[0][i],ang:ang(i),kg:nodes[i].c.kg})}
+  order.sort(srt);
   for(const o of order){
     const nd=nodes[o.i];let best=null;const why=new Set();
     vehs.forEach((v,k)=>{
       const f=feas(nd,v);if(f){why.add(f);return}
       if(load[k].kg+nd.c.kg>+v.capKg||load[k].m3+nd.c.m3>+v.capM3){why.add('cupo');return}
+      if(routes[k].length>=maxP(v)){why.add('paradas');return}
       const base=sim(routes[k],v,true).obj;
       for(let p=0;p<=routes[k].length;p++){const r=routes[k].slice();r.splice(p,0,o.i);const d=sim(r,v,true).obj-base;if(!best||d<best.d)best={k,p,d}}
     });
@@ -536,7 +595,7 @@ function solve(vehs){
     for(let s=routes[k].length-1;s>=0;s--){
       const i=routes[k][s],nd=nodes[i];const rk=routes[k].slice(0,s).concat(routes[k].slice(s+1));
       const gain=sim(routes[k],vehs[k],true).obj-sim(rk,vehs[k],true).obj;let best=null;
-      for(let m=0;m<vehs.length;m++){if(m===k||feas(nd,vehs[m]))continue;if(load[m].kg+nd.c.kg>+vehs[m].capKg||load[m].m3+nd.c.m3>+vehs[m].capM3)continue;
+      for(let m=0;m<vehs.length;m++){if(m===k||feas(nd,vehs[m]))continue;if(load[m].kg+nd.c.kg>+vehs[m].capKg||load[m].m3+nd.c.m3>+vehs[m].capM3||routes[m].length>=maxP(vehs[m]))continue;
         const base=sim(routes[m],vehs[m],true).obj;for(let p=0;p<=routes[m].length;p++){const r=routes[m].slice();r.splice(p,0,i);const d=sim(r,vehs[m],true).obj-base;if(d<gain-1&&(!best||d<best.d))best={m,p,d}}}
       if(best){routes[k]=rk;routes[best.m].splice(best.p,0,i);load[k].kg-=nd.c.kg;load[k].m3-=nd.c.m3;load[best.m].kg+=nd.c.kg;load[best.m].m3+=nd.c.m3}
     }
@@ -548,17 +607,17 @@ function buildPlan(vehs,sol){
   const trips=[];
   vehs.forEach((v,k)=>{const r=sol.routes[k];if(!r.length)return;
     const s=sim(r,v,true),s0=sim(r,v,false);
-    const ingreso=r.reduce((a,i)=>a+nodes[i].c.tarifa,0);
-    trips.push({v,color:COLORS[S.veh.indexOf(v)%COLORS.length],route:r,s,s0,ingreso,kg:sol.load[k].kg,m3:sol.load[k].m3,geom:null});
+    const ingreso=r.reduce((a,i)=>a+tarifaPara(nodes[i].c,v.tipoId),0);
+    trips.push({v,color:COLORS[Math.max(0,S.veh.findIndex(x=>x.id===v.id))%COLORS.length],route:r,s,s0,ingreso,kg:sol.load[k].kg,m3:sol.load[k].m3,geom:null});
   });
   return {trips,unas:sol.unas,fecha:S.cfg.fecha,real:M.real};
 }
 function pendientes(){return S.ped.filter(p=>p.fecha===S.cfg.fecha&&p.estado==='pendiente'&&byId(S.cli,p.cliId))}
 async function armar(){
   if(planBusy)return;
-  const peds=pendientes();const vehs=S.veh.filter(v=>v.activo);
+  const peds=pendientes();const vehs=vehDisp().filter(v=>v.activo).map(vehFull);
   if(!peds.length){plan=null;drawPlan();renderRes();$('#status').textContent='No hay pedidos pendientes para esta fecha.';return}
-  if(!vehs.length){$('#status').textContent='Activá al menos un vehículo.';return}
+  if(!vehs.length){$('#status').textContent='Activá al menos un vehículo de este depósito.';return}
   planBusy=true;$('#go').disabled=true;lastConf=null;
   nodes=buildNodes(peds);legCache.clear();M=matrixOffline(nodes);
   plan=buildPlan(vehs,solve(vehs));drawPlan();renderRes();
@@ -581,7 +640,7 @@ function replan(){if(plan&&!planBusy)armar()}
 /* ---------- Dibujo del plan ---------- */
 function drawPlan(saved){
   if(!map)return;layer.clearLayers();drawZonas(layer);
-  const d=S.cfg.depo;const pts=[[d.lat,d.lng]];
+  const d=depoSel();const pts=[[d.lat,d.lng]];
   L.marker([d.lat,d.lng],{icon:pinIcon('DEP','#0e1b2e','dep',30),zIndexOffset:1000}).bindPopup('<b>'+h(d.nombre)+'</b>').addTo(layer);
   for(const ic of S.inc)L.circle([ic.lat,ic.lng],{radius:ic.radio,color:ic.tipo==='corte'?'#e5484d':'#f2a33a',weight:2,fillOpacity:.18,dashArray:ic.tipo==='corte'?null:'4 4'}).bindPopup(ic.tipo==='corte'?'Corte de calle':'Demora: tiempo × '+h(ic.factor)).addTo(layer);
   const trips=saved?saved:(plan?plan.trips.map(tr=>({color:tr.color,geom:tr.geom,line:[[d.lat,d.lng]].concat(...tr.s.legs.map(l=>l.via.map(v=>[v.lat,v.lng]).concat([[nodes[l.idx].lat,nodes[l.idx].lng]]))),stops:tr.route.map((i,n)=>({lat:nodes[i].lat,lng:nodes[i].lng,n:n+1,txt:'<b>'+h(nodes[i].c.cli.nombre)+'</b><br>'+h(tr.v.patente)+' · llega '+hm(tr.s.legs[n].arr)+'<br>'+n0(nodes[i].c.bultos)+' bultos · '+n0(nodes[i].c.kg)+' kg'}))})):[]);
@@ -629,14 +688,14 @@ function renderRes(){
     <div class="tm"><div>Distancia<b>${n1(s.km)} km</b></div><div>Duración<b>${dur(s.min)}</b></div><div>Costo<b>${ars.format(s.cost)}</b></div><div>Tarifa<b>${ars.format(tr.ingreso)}</b></div>
     <div style="grid-column:span 2">Carga ${n0(tr.kg)} de ${n0(v.capKg)} kg<div class="bar"><i class="${pk>90?'hi':''}" style="width:${Math.min(100,pk)}%"></i></div></div>
     <div style="grid-column:span 2">Volumen ${n1(tr.m3)} de ${n1(v.capM3)} m³<div class="bar"><i class="${pm>90?'hi':''}" style="width:${Math.min(100,pm)}%"></i></div></div></div>
-    ${s.over>0?`<p class="status" style="padding:0 12px;margin:0"><span class="tag late">Supera la jornada por ${dur(s.over)}</span></p>`:''}
+    <p class="status" style="padding:0 12px;margin:0">${tr.route.length} de ${maxP(v)<999?maxP(v):'∞'} paradas · ${n1(s.km/Math.max(1,s.legs.reduce((a,l)=>a+l.viaje,0))*60)} km/h promedio${s.over>0?` <span class="tag late">Supera la jornada por ${dur(s.over)}</span>`:''}${depoSel().cierra&&s.fin>toMin(depoSel().cierra)?` <span class="tag warn">Vuelve después del cierre (${h(depoSel().cierra)})</span>`:''}</p>
     ${s.km-tr.s0.km>0.05||s.min-tr.s0.min>0.5?`<p class="status" style="padding:0 12px;margin:0"><span class="tag warn">Desvío +${n1(s.km-tr.s0.km)} km, +${Math.round(s.min-tr.s0.min)} min</span></p>`:''}
     <ol class="stops">${tr.route.map((i,n)=>{const l=s.legs[n],c=nodes[i].c;return `<li><span class="n">${n+1}</span><span>${h(c.cli.nombre)} ${windowTag(c.cli,l)}<small>${h(nodes[i].p.id)} · ${c.bultos} bultos · ${n0(c.kg)} kg · ${h(c.zona.nombre)}${c.frio?' · frío':''} · ventana ${h(c.cli.desde||'--')} a ${h(c.cli.hasta||'--')}</small></span><span class="eta">${hm(l.arr)}<small>${n1(l.km)} km</small></span></li>`}).join('')}
     <li><span class="n">↩</span><span>Regreso al depósito</span><span class="eta">${hm(s.fin)}<small>${n1(s.legs[s.legs.length-1].km)} km</small></span></li></ol>
-    <div class="tf"><a class="btn sm" target="_blank" rel="noopener" href="${h(gmaps([S.cfg.depo].concat(tr.route.map(i=>nodes[i]))))}">Abrir en Google Maps${tr.route.length>10?' (primeras 10)':''}</a><button class="btn sm" data-copy="${k}">Copiar hoja de ruta</button></div></article>`;
+    <div class="tf"><a class="btn sm" target="_blank" rel="noopener" href="${h(gmaps([depoSel()].concat(tr.route.map(i=>nodes[i]))))}">Abrir en Google Maps${tr.route.length>10?' (primeras 10)':''}</a><button class="btn sm" data-copy="${k}">Copiar hoja de ruta</button></div></article>`;
   });
   if(plan.unas.length){
-    const R={frío:'necesita frío',acceso:'acceso limitado por peso',zona:'zona restringida por peso',capacidad:'no entra en ningún vehículo',cupo:'sin lugar en los vehículos'};
+    const R={frío:'necesita frío',acceso:'acceso limitado por peso',zona:'zona restringida por peso',capacidad:'no entra en ningún vehículo',cupo:'sin lugar en los vehículos',paradas:'vehículos con el máximo de paradas'};
     html+=`<div class="box"><h3>Sin asignar (${plan.unas.length})</h3><ul class="stops" style="padding:0">${plan.unas.map(u=>{const c=nodes[u.i].c;return `<li><span class="n" style="color:var(--redT)">!</span><span>${h(c.cli.nombre)}<small>${h(nodes[u.i].p.id)} · ${n0(c.kg)} kg · ${u.why.map(w=>R[w]||w).join(', ')}</small></span><span></span></li>`}).join('')}</ul><p class="status">Activá otro vehículo o revisá restricciones del cliente.</p></div>`;
   }
   el.innerHTML=html;$('#save').hidden=!T.length;
@@ -648,16 +707,19 @@ $('#save').onclick=()=>{
   for(const tr of plan.trips){
     const id='V-'+String(++n+1000).slice(-4);
     const stops=tr.route.map((i,m)=>{const l=tr.s.legs[m],c=nodes[i].c;return {pedId:nodes[i].p.id,cli:c.cli.nombre,dir:c.cli.dir,lat:nodes[i].lat,lng:nodes[i].lng,arr:l.arr,tarde:l.tarde,bultos:c.bultos,kg:c.kg,m3:c.m3,frio:c.frio,desde:c.cli.desde,hasta:c.cli.hasta,det:nodes[i].p.lineas.map(x=>x.cant+' '+((byId(S.art,x.artId)||{}).nombre||'')).join(', ')}});
-    S.viajes.push({id,fecha:plan.fecha,salida:S.cfg.salida,vehId:tr.v.id,patente:tr.v.patente,tipo:tr.v.tipo,chofer:tr.v.chofer||'',tel:tr.v.tel||'',depo:S.cfg.depo.nombre,color:tr.color,stops,km:tr.s.km,min:tr.s.min,fin:tr.s.fin,costo:tr.s.cost,ingreso:tr.ingreso,kg:tr.kg,m3:tr.m3,real:plan.real,geom:tr.geom,line:[[S.cfg.depo.lat,S.cfg.depo.lng]].concat(...tr.s.legs.map(l=>l.via.map(v=>[v.lat,v.lng]).concat([[nodes[l.idx].lat,nodes[l.idx].lng]]))),estado:'Planificado'});
+    S.viajes.push({id,fecha:plan.fecha,salida:S.cfg.salida,vehId:tr.v.id,patente:tr.v.patente,tipo:tr.v.tipo,chofer:tr.v.chofer||'',tel:tr.v.tel||'',depo:depoSel().nombre,color:tr.color,stops,km:tr.s.km,min:tr.s.min,fin:tr.s.fin,costo:tr.s.cost,ingreso:tr.ingreso,kg:tr.kg,m3:tr.m3,real:plan.real,geom:tr.geom,line:[[depoSel().lat,depoSel().lng]].concat(...tr.s.legs.map(l=>l.via.map(v=>[v.lat,v.lng]).concat([[nodes[l.idx].lat,nodes[l.idx].lng]]))),estado:'Planificado'});
     lastConf.push(id);for(const st of stops){const p=byId(S.ped,st.pedId);if(p){p.estado='asignado';p.viajeId=id}}
   }
   save();toast(plan.trips.length+' viajes confirmados');plan=null;renderRes();drawPlan();renderPinfo();renderViajes();
 };
 
 /* ---------- Panel de planificación ---------- */
+const vehDisp=()=>S.veh.filter(v=>!v.depoId||v.depoId===depoSel().id);
 function renderChips(){
-  $('#vchips').innerHTML=S.veh.map((v,i)=>`<button class="chip" aria-pressed="${!!v.activo}" data-vi="${i}"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span>${h(v.patente)} · ${h(v.tipo)}</button>`).join('')||'<span class="empty">Cargá vehículos en su pestaña.</span>';
+  const sel=$('#depoSel');sel.innerHTML=S.depos.map(d=>`<option value="${h(d.id)}" ${d.id===depoSel().id?'selected':''}>${h(d.nombre)}</option>`).join('');
+  $('#vchips').innerHTML=S.veh.map((v,i)=>v.depoId&&v.depoId!==depoSel().id?'':`<button class="chip" aria-pressed="${!!v.activo}" data-vi="${i}"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span>${h(v.patente)} · ${h(tipoDe(v).nombre||'')}</button>`).join('')||'<span class="empty">No hay vehículos para este depósito.</span>';
 }
+$('#depoSel').onchange=e=>{S.cfg.depoId=e.target.value;save();renderChips();if(plan)replan();else drawPlan()};
 $('#vchips').addEventListener('click',e=>{const b=e.target.closest('[data-vi]');if(!b)return;const v=S.veh[+b.dataset.vi];v.activo=!v.activo;save();renderChips();renderTables();replan()});
 function renderPinfo(){
   const ps=pendientes();const t=ps.reduce((a,p)=>{const c=calcPedido(p);a.kg+=c.kg;a.m3+=c.m3;a.b+=c.bultos;return a},{kg:0,m3:0,b:0});
@@ -691,24 +753,32 @@ function grid(el,list,cols,opts){
 const selArt=()=>S.art.map(a=>[a.id,a.nombre]),selBul=()=>S.bul.map(b=>[b.id,b.nombre]),selCli=()=>S.cli.map(c=>[c.id,c.nombre]);
 function refreshAll(){renderChips();renderPinfo();if(plan)replan();else drawPlan()}
 
+const selTip=()=>S.tipos.map(t=>[t.id,t.nombre]),selDep=()=>[['','Cualquiera']].concat(S.depos.map(d=>[d.id,d.nombre]));
 function renderVeh(){grid($('#vtable'),S.veh,[
-  {k:'patente',l:'Patente',c:'pt'},{k:'tipo',l:'Tipo'},{k:'capKg',l:'Carga kg',t:'num'},{k:'capM3',l:'Volumen m³',t:'num',c:'sh'},{k:'pbt',l:'PBT kg',t:'num'},{k:'frio',l:'Frío',t:'bool'},{k:'costoKm',l:'$ por km',t:'num'},{k:'costoFijo',l:'$ fijo por viaje',t:'num'},{k:'activo',l:'Disponible',t:'bool'},{k:'chofer',l:'Chofer'},{k:'tel',l:'Teléfono chofer',c:'tx'}],
-  {after:refreshAll,canDel:v=>S.viajes.some(x=>x.vehId===v.id)?'Tiene viajes guardados':''})}
+  {k:'patente',l:'Patente',c:'pt'},{k:'tipoId',l:'Tipo',t:'sel',o:selTip},{k:'_',l:'Capacidad',ro:v=>{const t=tipoDe(v);return n0(t.capKg)+' kg · '+n1(t.capM3)+' m³ · '+(t.maxParadas||'∞')+' paradas'}},{k:'frio',l:'Frío',t:'bool'},{k:'depoId',l:'Depósito base',t:'sel',o:selDep},{k:'activo',l:'Disponible',t:'bool'},{k:'chofer',l:'Chofer'},{k:'tel',l:'Teléfono chofer',c:'tx'}],
+  {after:(o,k)=>{if(k==='tipoId')renderVeh();refreshAll()},canDel:v=>S.viajes.some(x=>x.vehId===v.id)?'Tiene viajes guardados':''})}
+function renderTip(){grid($('#ttable'),S.tipos,[
+  {k:'nombre',l:'Tipo de vehículo'},{k:'capKg',l:'Carga kg',t:'num'},{k:'capM3',l:'Volumen m³',t:'num',c:'sh'},{k:'pbt',l:'PBT kg',t:'num'},{k:'maxParadas',l:'Máx. paradas',t:'num',c:'sh'},
+  {k:'velUrbana',l:'Vel. ciudad km/h',t:'num',c:'sh'},{k:'velRuta',l:'Vel. conurbano/ruta km/h',t:'num',c:'sh'},{k:'minParada',l:'Min. fijos por parada',t:'num',c:'sh'},{k:'minBulto',l:'Min. por bulto',t:'num',c:'sh'},{k:'jornada',l:'Jornada máx. h',t:'num',c:'sh'},
+  {k:'costoKm',l:'Costo $/km',t:'num'},{k:'costoFijo',l:'Costo fijo $/viaje',t:'num'},{k:'costoHora',l:'Chofer y ayudante $/h',t:'num'}],
+  {after:()=>{ensureTarifas();renderVeh();renderTar();renderPed();refreshAll()},canDel:t=>S.veh.some(v=>v.tipoId===t.id)?'Hay vehículos de este tipo':''})}
+const selZon=()=>S.zonas.map(z=>[z.id,z.nombre]);
+function renderTar(){ensureTarifas();const L2=S.tarifas.slice().sort((a,b)=>S.zonas.findIndex(z=>z.id===a.zonaId)-S.zonas.findIndex(z=>z.id===b.zonaId)||S.tipos.findIndex(t=>t.id===a.tipoId)-S.tipos.findIndex(t=>t.id===b.tipoId));
+  grid($('#rtable'),L2,[{k:'_z',l:'Zona',ro:r=>h((byId(S.zonas,r.zonaId)||{}).nombre)},{k:'_t',l:'Tipo de vehículo',ro:r=>h((byId(S.tipos,r.tipoId)||{}).nombre)},{k:'fijo',l:'$ fijo por entrega',t:'num'},{k:'porBulto',l:'$ por bulto',t:'num'},{k:'porKg',l:'$ por kg',t:'num',c:'sh'},{k:'minimo',l:'$ mínimo (Aforo)',t:'num'}],{noDel:true,after:()=>{renderPed();refreshAll()}})}
 function renderBul(){grid($('#btable'),S.bul,[{k:'nombre',l:'Bulto'},{k:'taraKg',l:'Tara kg',t:'num',c:'sh'},{k:'m3',l:'Volumen m³',t:'num'}],{after:()=>{renderPed();refreshAll()},canDel:b=>S.art.some(a=>a.bultoId===b.id)?'Hay artículos que usan este bulto':''})}
 function renderArt(){grid($('#atable'),S.art,[{k:'sku',l:'SKU',c:'sh'},{k:'nombre',l:'Artículo'},{k:'bultoId',l:'Viaja en',t:'sel',o:selBul},{k:'uxb',l:'Unid. por bulto',t:'num',c:'sh'},{k:'kgU',l:'Kg por unidad',t:'num',c:'sh'},{k:'frio',l:'Frío',t:'bool'},
   {k:'_',l:'Bulto lleno',ro:a=>{const b=byId(S.bul,a.bultoId)||{taraKg:0,m3:0};return n1(a.uxb*a.kgU+(+b.taraKg))+' kg · '+(+b.m3).toLocaleString('es-AR')+' m³'}}],
   {after:()=>{renderArt();renderPed();refreshAll()},canDel:a=>S.ped.some(p=>p.lineas.some(l=>l.artId===a.id))?'Hay pedidos con este artículo':''})}
-function renderZon(){grid($('#ztable'),S.zonas,[{k:'nombre',l:'Zona',c:'sh'},{k:'_',l:'Detección',ro:z=>z.poly?'polígono':'conurbano '+z.regla},{k:'restringida',l:'Restringida',t:'bool'},{k:'maxPbt',l:'PBT máx kg',t:'num'},{k:'desde',l:'Restricción desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'vel',l:'Vel. estimada km/h',t:'num',c:'sh'},{k:'trafico',l:'Factor tránsito',t:'num',c:'sh'},{k:'fijo',l:'$ fijo por entrega',t:'num'},{k:'porBulto',l:'$ por bulto',t:'num'},{k:'porKg',l:'$ por kg',t:'num',c:'sh'},{k:'minimo',l:'$ mínimo',t:'num'}],{noDel:true,after:()=>{renderPed();renderCli();refreshAll()}})}
+function renderZon(){grid($('#ztable'),S.zonas,[{k:'nombre',l:'Zona',c:'sh'},{k:'_',l:'Detección',ro:z=>z.poly?'polígono':'conurbano '+z.regla},{k:'restringida',l:'Restringida',t:'bool'},{k:'maxPbt',l:'PBT máx kg',t:'num'},{k:'desde',l:'Restricción desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'urbana',l:'Urbana',t:'bool'},{k:'trafico',l:'Factor tránsito',t:'num',c:'sh'}],{noDel:true,after:()=>{renderPed();renderCli();refreshAll()}})}
 function renderParams(){
-  const P=[['salida','Salida del depósito','time'],['minBulto','Minutos de descarga por bulto','num'],['frioPct','Recargo por frío (%)','num'],['pico','Factor hora pico (7 a 10 y 17 a 20 h)','num'],['choferHora','Costo chofer y ayudante ($/h)','num'],['jornada','Jornada máxima (h)','num'],['penTarde','Penalidad por minuto tarde ($)','num']];
-  $('#params').innerHTML=P.map(([k,l,t])=>`<label>${l}<input type="${t==='num'?'number':'time'}" step="any" data-p="${k}" value="${h(S.cfg[k])}"></label>`).join('')+
-   `<label>Depósito<input type="text" data-d="nombre" value="${h(S.cfg.depo.nombre)}"></label><label>Latitud depósito<input type="number" step="any" data-d="lat" value="${h(S.cfg.depo.lat)}"></label><label>Longitud depósito<input type="number" step="any" data-d="lng" value="${h(S.cfg.depo.lng)}"></label>`;
+  const P=[['salida','Salida del depósito','time'],['frioPct','Recargo por frío (%)','num'],['pico','Factor hora pico (7 a 10 y 17 a 20 h)','num'],['penTarde','Penalidad por minuto tarde ($)','num']];
+  $('#params').innerHTML=P.map(([k,l,t])=>`<label>${l}<input type="${t==='num'?'number':'time'}" step="any" data-p="${k}" value="${h(S.cfg[k])}"></label>`).join('')+'<p class="status" style="grid-column:1/-1;margin:0">Velocidades, tiempos de parada, jornada y costos se cargan por tipo de vehículo, en la pestaña Vehículos.</p>';
 }
-$('#params').onchange=e=>{const p=e.target.dataset.p,d=e.target.dataset.d;if(p)S.cfg[p]=e.target.type==='number'?+e.target.value:e.target.value;if(d)S.cfg.depo[d]=e.target.type==='number'?+e.target.value:e.target.value;save();$('#salida').value=S.cfg.salida;refreshAll()};
+$('#params').onchange=e=>{const p=e.target.dataset.p,d=e.target.dataset.d;if(p)S.cfg[p]=e.target.type==='number'?+e.target.value:e.target.value;save();$('#salida').value=S.cfg.salida;refreshAll()};
 
 /* ---------- Clientes ---------- */
 let pickCli=null;
-function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',l:'Dirección'},{k:'lat',l:'Latitud',t:'num'},{k:'lng',l:'Longitud',t:'num'},{k:'_',l:'Zona',ro:c=>c.sinUbicar?'<span class="tag late">sin ubicar</span>':h(zonaDe(c.lat,c.lng).nombre)},{k:'desde',l:'Recibe desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'descarga',l:'Min. descarga',t:'num',c:'sh'},{k:'accesoMaxPbt',l:'Acceso PBT máx',t:'num'}],
+function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',l:'Dirección'},{k:'lat',l:'Latitud',t:'num'},{k:'lng',l:'Longitud',t:'num'},{k:'_',l:'Zona',ro:c=>c.sinUbicar?'<span class="tag late">sin ubicar</span>':h(zonaDe(c.lat,c.lng).nombre)},{k:'desde',l:'Recibe desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'descarga',l:'Min. extra en cliente',t:'num',c:'sh'},{k:'accesoMaxPbt',l:'Acceso PBT máx',t:'num'}],
   {extra:(c,i)=>`<button class="btn sm" data-geo="${i}">Buscar</button> <button class="btn sm ${pickCli===i?'on':''}" data-pick="${i}">Marcar</button>`,
    after:(o,k)=>{if(o&&(k==='lat'||k==='lng'))delete o.sinUbicar;if(k==='lat'||k==='lng'||!o)renderCli();drawClientes();renderPed();refreshAll()},
    canDel:c=>S.ped.some(p=>p.cliId===c.id)?'El cliente tiene pedidos':'',
@@ -725,11 +795,33 @@ function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',
 function onCmapClick(e){if(pickCli==null)return;const c=S.cli[pickCli];c.lat=+e.latlng.lat.toFixed(6);c.lng=+e.latlng.lng.toFixed(6);delete c.sinUbicar;pickCli=null;save();renderCli();drawClientes();refreshAll();$('#cstat').textContent=c.nombre+' ubicado en '+h(zonaDe(c.lat,c.lng).nombre)+'.'}
 function drawClientes(focus){
   if(!cmap)return;clayer.clearLayers();drawZonas(clayer);
-  L.marker([S.cfg.depo.lat,S.cfg.depo.lng],{icon:pinIcon('DEP','#0e1b2e','dep',30)}).addTo(clayer);
+  S.depos.forEach(d=>L.marker([d.lat,d.lng],{icon:pinIcon('DEP','#0e1b2e','dep',30)}).bindPopup('<b>'+h(d.nombre)+'</b>').addTo(clayer));
   S.cli.forEach((c,i)=>L.marker([c.lat,c.lng],{icon:pinIcon(i+1,'#0a7fa0','',22)}).bindPopup('<b>'+h(c.nombre)+'</b><br>'+h(c.dir)+'<br>'+h(zonaDe(c.lat,c.lng).nombre)).addTo(clayer));
   if(focus)cmap.setView([focus.lat,focus.lng],15);
 }
-$('#cnew').onclick=()=>{const d=S.cfg.depo;S.cli.push({id:uid('C'),nombre:'Cliente nuevo',dir:'',lat:+d.lat,lng:+d.lng,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0});save();renderCli();drawClientes()};
+$('#cnew').onclick=()=>{const d=depoSel();S.cli.push({id:uid('C'),nombre:'Cliente nuevo',dir:'',lat:+d.lat,lng:+d.lng,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0});save();renderCli();drawClientes()};
+
+/* ---------- Depósitos ---------- */
+let dmap=null,dlayer=null,pickDep=null;
+function initDmap(){if(!hasL||dmap)return;dmap=L.map('dmap').setView([-34.6,-58.45],10);baseTiles(dmap);dlayer=L.layerGroup().addTo(dmap);dmap.on('click',e=>{if(pickDep==null)return;const d=S.depos[pickDep];if(!d)return;d.lat=+e.latlng.lat.toFixed(6);d.lng=+e.latlng.lng.toFixed(6);delete d.sinUbicar;pickDep=null;save();renderDep();drawDepos();refreshAll();$('#dstat2').textContent=d.nombre+' ubicado.'});drawDepos()}
+function drawDepos(focus){if(!dmap)return;dlayer.clearLayers();drawZonas(dlayer);S.depos.forEach(d=>L.marker([d.lat,d.lng],{icon:pinIcon('DEP','#0e1b2e','dep',30)}).bindPopup('<b>'+h(d.nombre)+'</b><br>'+h(d.dir||'')+'<br>'+h(d.abre||'')+' a '+h(d.cierra||'')).addTo(dlayer));const pts=S.depos.map(d=>[d.lat,d.lng]);if(focus)dmap.setView([focus.lat,focus.lng],15);else if(pts.length>1)dmap.fitBounds(pts,{padding:[40,40],maxZoom:13});else if(pts.length)dmap.setView(pts[0],13)}
+async function geocode(o,stat){
+  if(!o.dir){toast('Cargá la dirección primero');return false}
+  stat.textContent='Buscando “'+o.dir+'”…';
+  try{const r=await tfetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&q='+encodeURIComponent(o.dir),9000);
+    if(!r.length){stat.textContent='No se encontró la dirección. Probá agregar localidad o marcala en el mapa.';return false}
+    o.lat=+(+r[0].lat).toFixed(6);o.lng=+(+r[0].lon).toFixed(6);delete o.sinUbicar;save();stat.textContent='Ubicado: '+r[0].display_name;return true
+  }catch(err){stat.textContent='El buscador de direcciones no está disponible en esta vista. Marcá el punto en el mapa o cargá latitud y longitud.';return false}
+}
+function renderDep(){grid($('#dtable'),S.depos,[{k:'nombre',l:'Depósito'},{k:'dir',l:'Dirección'},{k:'lat',l:'Latitud',t:'num'},{k:'lng',l:'Longitud',t:'num'},{k:'_',l:'Zona',ro:d=>d.sinUbicar?'<span class="tag late">sin ubicar</span>':h(zonaDe(d.lat,d.lng).nombre)},{k:'abre',l:'Abre',t:'time'},{k:'cierra',l:'Cierra',t:'time'}],
+  {extra:(d,i)=>`<button class="btn sm" data-dgeo="${i}">Buscar</button> <button class="btn sm ${pickDep===i?'on':''}" data-dpick="${i}">Marcar</button>`,
+   after:(o,k)=>{if(o&&(k==='lat'||k==='lng'))delete o.sinUbicar;if(!o&&!byId(S.depos,S.cfg.depoId))S.cfg.depoId=(S.depos[0]||{}).id;renderDep();drawDepos();refreshAll()},
+   canDel:d=>S.depos.length<2?'Tiene que quedar al menos un depósito':S.veh.some(v=>v.depoId===d.id)?'Hay vehículos con este depósito base':'',
+   click:async e=>{const g=e.target.dataset.dgeo,pk=e.target.dataset.dpick;
+     if(pk!=null){pickDep=pickDep===+pk?null:+pk;renderDep();$('#dstat2').textContent=pickDep!=null?'Tocá el mapa para ubicar '+S.depos[pickDep].nombre:'';return}
+     if(g!=null){const d=S.depos[+g];if(await geocode(d,$('#dstat2'))){renderDep();drawDepos(d);refreshAll()}}}})}
+$('#dnew').onclick=()=>{const d=depoSel();S.depos.push({id:uid('D'),nombre:'Depósito nuevo',dir:'',lat:+d.lat,lng:+d.lng,abre:'07:00',cierra:'19:00'});save();renderDep();drawDepos();renderChips()};
+$('#tnew').onclick=()=>{S.tipos.push({id:uid('T'),nombre:'Tipo nuevo',capKg:1000,capM3:8,pbt:3500,maxParadas:12,velUrbana:20,velRuta:35,minParada:5,minBulto:0.4,jornada:9,costoKm:600,costoFijo:60000,costoHora:9000});ensureTarifas();save();renderTip();renderTar();renderVeh()};
 
 /* ---------- Pedidos ---------- */
 let openPed=null;
@@ -739,12 +831,12 @@ function renderPed(){
     let r=`<tr data-pi="${i}"><td>${h(p.id)}</td><td><select data-pk="cliId" ${lock?'disabled':''} aria-label="Cliente">${selCli().map(([a,b])=>`<option value="${h(a)}" ${a===p.cliId?'selected':''}>${h(b)}</option>`).join('')}</select></td>
       <td><input type="date" data-pk="fecha" value="${h(p.fecha)}" ${lock?'disabled':''} aria-label="Fecha"></td>
       <td><button class="btn sm" data-lines="${i}">${p.lineas.length} líneas ${openPed===i?'▲':'▼'}</button></td>
-      <td class="ro">${n0(c.bultos)}</td><td class="ro">${n0(c.kg)}</td><td class="ro">${n1(c.m3)}</td><td class="ro">${c.frio?'Sí':''}</td><td class="ro">${c.zona?h(c.zona.nombre):''}</td><td class="ro">${ars.format(c.tarifa)}</td>
+      <td class="ro">${n0(c.bultos)}</td><td class="ro">${n0(c.kg)}</td><td class="ro">${n1(c.m3)}</td><td class="ro">${c.frio?'Sí':''}</td><td class="ro">${c.zona?h(c.zona.nombre):''}</td><td class="ro">${ars.format(c.tarifaDesde)}</td>
       <td class="ro">${p.estado==='asignado'?`<span class="tag ok">${h(p.viajeId||'asignado')}</span>`:'<span class="tag warn">pendiente</span>'}</td>
       <td>${lock?'':`<button class="x" data-pdel="${i}" aria-label="Eliminar pedido">×</button>`}</td></tr>`;
     if(openPed===i)r+=`<tr class="lines"><td></td><td colspan="11"><table><tbody>${p.lineas.map((l,j)=>{const a=byId(S.art,l.artId);const nb=a?Math.ceil(l.cant/Math.max(1,a.uxb)):0;return `<tr><td><select data-la="${j}" ${lock?'disabled':''} aria-label="Artículo">${selArt().map(([x,y])=>`<option value="${h(x)}" ${x===l.artId?'selected':''}>${h(y)}</option>`).join('')}</select></td><td><input type="number" min="0" class="sh" data-lc="${j}" value="${h(l.cant)}" ${lock?'disabled':''} aria-label="Cantidad"> unid.</td><td class="ro">${nb} ${a?h((byId(S.bul,a.bultoId)||{}).nombre||''):''}</td><td>${lock?'':`<button class="x" data-ldel="${j}" aria-label="Quitar línea">×</button>`}</td></tr>`}).join('')}</tbody></table>${lock?'<p class="status">Pedido asignado a un viaje: eliminá el viaje para editarlo.</p>':`<button class="btn sm" data-ladd="${i}" style="margin:6px 0">+ Agregar artículo</button>`}</td></tr>`;
     return r}).join('');
-  $('#ptable').innerHTML=`<div class="scroll"><table><thead><tr><th>N°</th><th>Cliente</th><th>Fecha</th><th>Detalle</th><th>Bultos</th><th>Kg</th><th>m³</th><th>Frío</th><th>Zona</th><th>Tarifa</th><th>Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${list.length?'':'<p class="empty">No hay pedidos para esta fecha.</p>'}`;
+  $('#ptable').innerHTML=`<div class="scroll"><table><thead><tr><th>N°</th><th>Cliente</th><th>Fecha</th><th>Detalle</th><th>Bultos</th><th>Kg</th><th>m³</th><th>Frío</th><th>Zona</th><th>Tarifa desde</th><th>Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${list.length?'':'<p class="empty">No hay pedidos para esta fecha.</p>'}`;
 }
 $('#ptable').addEventListener('change',e=>{
   const tr=e.target.closest('[data-pi]')||e.target.closest('tr.lines')?.previousElementSibling;if(!tr)return;const p=S.ped[+tr.dataset.pi];const t=e.target.dataset;
@@ -761,7 +853,7 @@ $('#ptable').addEventListener('click',e=>{
 $('#pfecha').onchange=()=>{openPed=null;renderPed()};
 $('#pnew').onclick=()=>{if(!S.cli.length){toast('Primero cargá un cliente');return}const f=$('#pfecha').value||S.cfg.fecha;const mx=S.ped.reduce((a,p)=>Math.max(a,+String(p.id).replace(/\D/g,'')||0),1000);
   S.ped.push({id:'P-'+(mx+1),cliId:S.cli[0].id,fecha:f,lineas:[{artId:S.art[0]?.id,cant:1}],estado:'pendiente'});openPed=S.ped.length-1;save();renderPed();renderPinfo()};
-$('#vnew').onclick=()=>{S.veh.push({id:uid('V'),patente:'AA 000 AA',tipo:'Furgón',capKg:1000,capM3:8,pbt:3000,frio:false,costoKm:600,costoFijo:60000,activo:true});save();renderVeh();renderChips()};
+$('#vnew').onclick=()=>{S.veh.push({id:uid('V'),patente:'AA 000 AA',tipoId:(S.tipos[0]||{}).id,frio:false,depoId:'',activo:true,chofer:'',tel:''});save();renderVeh();renderChips()};
 $('#anew').onclick=()=>{S.art.push({id:uid('A'),sku:'',nombre:'Artículo nuevo',bultoId:S.bul[0]?.id,uxb:1,kgU:1,frio:false});save();renderArt()};
 $('#bnew').onclick=()=>{S.bul.push({id:uid('B'),nombre:'Bulto nuevo',taraKg:0,m3:0.02});save();renderBul()};
 
@@ -802,7 +894,7 @@ function hojaDoc(vs){
     };
     head(false);
     let y=32;doc.setTextColor(...NAVY);
-    const info=[['Vehículo',v.patente+' · '+v.tipo],['Chofer',(v.chofer||'Sin asignar')+(v.tel?' · '+v.tel:'')],['Sale de',(v.depo||S.cfg.depo.nombre)+' a las '+v.salida],['Regreso estimado',hm(v.fin)+' · '+n1(v.km)+' km'+(v.real?'':' (estimados)')],['Entregas',v.stops.length+' clientes · '+n0(v.stops.reduce((a,s)=>a+s.bultos,0))+' bultos · '+n0(v.kg)+' kg · '+n1(v.m3)+' m³']];
+    const info=[['Vehículo',v.patente+' · '+v.tipo],['Chofer',(v.chofer||'Sin asignar')+(v.tel?' · '+v.tel:'')],['Sale de',(v.depo||depoSel().nombre)+' a las '+v.salida],['Regreso estimado',hm(v.fin)+' · '+n1(v.km)+' km'+(v.real?'':' (estimados)')],['Entregas',v.stops.length+' clientes · '+n0(v.stops.reduce((a,s)=>a+s.bultos,0))+' bultos · '+n0(v.kg)+' kg · '+n1(v.m3)+' m³']];
     doc.setFontSize(10);
     info.forEach(([k,val],i)=>{const cx=i%2?W/2+2:M,cy=y+Math.floor(i/2)*11;doc.setTextColor(...MUT);doc.setFont('helvetica','normal');doc.text(lat1(k),cx,cy);doc.setTextColor(...NAVY);doc.setFont('helvetica','bold');doc.text(doc.splitTextToSize(lat1(val),W/2-M-4)[0],cx,cy+5)});
     y+=Math.ceil(info.length/2)*11+3;
@@ -906,16 +998,25 @@ async function readFile(f){
 }
 const zonaPorNombre=n=>S.zonas.find(z=>norm(z.nombre)===norm(n));
 const IMP={
-  veh:{t:'vehículos',key:'patente',list:()=>S.veh,cols:[['patente','Patente','t',1,['dominio']],['tipo','Tipo','t'],['capKg','Carga kg','n',0,['capacidadkg','kg','carga']],['capM3','Volumen m3','n',0,['m3','volumen','capacidadm3']],['pbt','PBT kg','n',0,['pbt','pesobrutototal']],['frio','Frío','b',0,['refrigerado']],['costoKm','Costo por km','n',0,['km','costokm','porkm']],['costoFijo','Costo fijo por viaje','n',0,['costofijo','fijo']],['activo','Disponible','b',0,['activo']],['chofer','Chofer','t',0,['conductor']],['tel','Teléfono chofer','t',0,['telefono','celular','telchofer']]],
-    nuevo:()=>({id:uid('V'),patente:'',tipo:'Furgón',capKg:1000,capM3:8,pbt:3000,frio:false,costoKm:600,costoFijo:60000,activo:true}),after:()=>{renderVeh();refreshAll()}},
-  cli:{t:'clientes',key:'nombre',list:()=>S.cli,cols:[['nombre','Cliente','t',1,['razonsocial','nombre']],['dir','Dirección','t',0,['domicilio','direccion']],['lat','Latitud','n',0,['lat']],['lng','Longitud','n',0,['lng','lon','long']],['desde','Recibe desde','h',0,['desde','ventanadesde','horadesde']],['hasta','Recibe hasta','h',0,['hasta','ventanahasta','horahasta']],['descarga','Minutos de descarga','n',0,['descarga','mindescarga']],['accesoMaxPbt','Acceso PBT máx','n',0,['accesopbt','pbtmax','accesomaxpbt']]],
-    nuevo:()=>({id:uid('C'),nombre:'',dir:'',lat:null,lng:null,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0}),after:geoPendientes},
+  veh:{t:'vehículos',key:'patente',list:()=>S.veh,cols:[['patente','Patente','t',1,['dominio']],['tipoId','Tipo de vehículo','r',1,['tipo']],['frio','Frío','b',0,['refrigerado']],['depoId','Depósito base','r',0,['deposito']],['activo','Disponible','b',0,['activo']],['chofer','Chofer','t',0,['conductor']],['tel','Teléfono chofer','t',0,['telefono','celular','telchofer']]],
+    ref:{tipoId:v=>{const t=S.tipos.find(x=>norm(x.nombre)===norm(v)||x.id===v);return t?t.id:null},depoId:v=>{if(norm(v)==='cualquiera')return '';const d=S.depos.find(x=>norm(x.nombre)===norm(v)||x.id===v);return d?d.id:null}},refMsg:{tipoId:'tipo de vehículo inexistente (cargalo antes en Tipos de vehículo)',depoId:'depósito inexistente'},
+    nuevo:()=>({id:uid('V'),patente:'',tipoId:(S.tipos[0]||{}).id,frio:false,depoId:'',activo:true,chofer:'',tel:''}),after:()=>{renderVeh();refreshAll()}},
+  tip:{t:'tipos de vehículo',key:'nombre',list:()=>S.tipos,cols:[['nombre','Tipo de vehículo','t',1,['tipo','nombre']],['capKg','Carga kg','n',0,['kg','capacidadkg']],['capM3','Volumen m3','n',0,['m3','volumen']],['pbt','PBT kg','n'],['maxParadas','Máx. paradas','n',0,['paradas','maxparadas']],['velUrbana','Vel. ciudad km/h','n',0,['velciudad','velocidadciudad']],['velRuta','Vel. conurbano/ruta km/h','n',0,['velruta','velocidadruta','velconurbano']],['minParada','Min. fijos por parada','n',0,['minparada','minutosparada']],['minBulto','Min. por bulto','n',0,['minbulto']],['jornada','Jornada máx. h','n',0,['jornada']],['costoKm','Costo $/km','n',0,['costokm']],['costoFijo','Costo fijo $/viaje','n',0,['costofijo']],['costoHora','Chofer y ayudante $/h','n',0,['costohora','chofer']]],
+    nuevo:()=>({id:uid('T'),nombre:'',capKg:1000,capM3:8,pbt:3500,maxParadas:12,velUrbana:20,velRuta:35,minParada:5,minBulto:0.4,jornada:9,costoKm:600,costoFijo:60000,costoHora:9000}),after:()=>{ensureTarifas();renderTip();renderVeh();renderTar();refreshAll()}},
+  dep:{t:'depósitos',key:'nombre',list:()=>S.depos,cols:[['nombre','Depósito','t',1,['nombre']],['dir','Dirección','t',0,['domicilio','direccion']],['lat','Latitud','n',0,['lat']],['lng','Longitud','n',0,['lng','lon','long']],['abre','Abre','h',0,['apertura','desde']],['cierra','Cierra','h',0,['cierre','hasta']]],
+    nuevo:()=>({id:uid('D'),nombre:'',dir:'',lat:null,lng:null,abre:'07:00',cierra:'19:00'}),after:()=>geoPendientes('dep')},
+  tar:{t:'tarifas',soloActualiza:true,list:()=>S.tarifas,cols:[['zonaId','Zona','r',1],['tipoId','Tipo de vehículo','r',1,['tipo']],['fijo','$ fijo por entrega','n',0,['fijo']],['porBulto','$ por bulto','n',0,['porbulto']],['porKg','$ por kg','n',0,['porkg']],['minimo','$ mínimo (Aforo)','n',0,['minimo','aforo','minimoaforo']]],
+    ref:{zonaId:v=>{const z=S.zonas.find(x=>norm(x.nombre)===norm(v)||x.id===v);return z?z.id:null},tipoId:v=>{const t=S.tipos.find(x=>norm(x.nombre)===norm(v)||x.id===v);return t?t.id:null}},refMsg:{zonaId:'zona inexistente',tipoId:'tipo de vehículo inexistente'},
+    kf:o=>o.zonaId+'|'+o.tipoId,find:o=>S.tarifas.find(r=>r.zonaId===o.zonaId&&r.tipoId===o.tipoId),
+    after:()=>{renderTar();renderPed();refreshAll()}},
+  cli:{t:'clientes',key:'nombre',list:()=>S.cli,cols:[['nombre','Cliente','t',1,['razonsocial','nombre']],['dir','Dirección','t',0,['domicilio','direccion']],['lat','Latitud','n',0,['lat']],['lng','Longitud','n',0,['lng','lon','long']],['desde','Recibe desde','h',0,['desde','ventanadesde','horadesde']],['hasta','Recibe hasta','h',0,['hasta','ventanahasta','horahasta']],['descarga','Min. extra en cliente','n',0,['descarga','mindescarga','minutosdedescarga']],['accesoMaxPbt','Acceso PBT máx','n',0,['accesopbt','pbtmax','accesomaxpbt']]],
+    nuevo:()=>({id:uid('C'),nombre:'',dir:'',lat:null,lng:null,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0}),after:()=>geoPendientes('cli')},
   bul:{t:'bultos',key:'nombre',list:()=>S.bul,cols:[['nombre','Bulto','t',1,['nombre','tipodebulto']],['taraKg','Tara kg','n',0,['tara']],['m3','Volumen m3','n',0,['m3','volumen']]],
     nuevo:()=>({id:uid('B'),nombre:'',taraKg:0,m3:0.02}),after:()=>{renderBul();renderArt();renderPed();refreshAll()}},
   art:{t:'artículos',key:'sku',list:()=>S.art,cols:[['sku','SKU','t',1,['codigo','cod']],['nombre','Artículo','t',0,['descripcion','nombre']],['bultoId','Bulto','r',0,['viajaen','tipodebulto','embalaje']],['uxb','Unidades por bulto','n',0,['uxb','unidadesporbulto']],['kgU','Kg por unidad','n',0,['kg','peso','kgunidad']],['frio','Frío','b',0,['refrigerado']]],
     ref:{bultoId:v=>{const b=S.bul.find(x=>norm(x.nombre)===norm(v)||x.id===v);return b?b.id:null}},refMsg:{bultoId:'bulto inexistente (cargalo antes en Tipos de bulto)'},
     nuevo:()=>({id:uid('A'),sku:'',nombre:'',bultoId:S.bul[0]?.id,uxb:1,kgU:1,frio:false}),after:()=>{renderArt();renderPed();refreshAll()}},
-  zon:{t:'zonas',key:'nombre',soloActualiza:true,list:()=>S.zonas,cols:[['nombre','Zona','t',1],['restringida','Restringida','b'],['maxPbt','PBT máx kg','n',0,['pbtmax']],['desde','Restricción desde','h'],['hasta','Restricción hasta','h'],['vel','Velocidad km/h','n',0,['velocidad','vel']],['trafico','Factor tránsito','n',0,['transito','trafico']],['fijo','Fijo por entrega','n',0,['fijo']],['porBulto','Por bulto','n',0,['porbulto']],['porKg','Por kg','n',0,['porkg']],['minimo','Mínimo','n',0,['minimo']]],
+  zon:{t:'zonas',key:'nombre',soloActualiza:true,list:()=>S.zonas,cols:[['nombre','Zona','t',1],['urbana','Urbana','b'],['restringida','Restringida','b'],['maxPbt','PBT máx kg','n',0,['pbtmax']],['desde','Restricción desde','h'],['hasta','Restricción hasta','h'],['trafico','Factor tránsito','n',0,['transito','trafico']]],
     after:()=>{renderZon();renderPed();renderCli();refreshAll()}},
   ped:{t:'pedidos',lineas:true,cols:[['id','Pedido','t',0,['pedido','nro','numero','npedido','nropedido']],['fecha','Fecha','d'],['cli','Cliente','t',1],['sku','SKU','t',1,['codigo','articulo']],['cant','Cantidad','n',1,['unidades','cant']]],
     after:()=>{renderPed();renderPinfo();if(plan)replan();else drawPlan()}}
@@ -935,7 +1036,7 @@ function analizar(m,rows){
   rows.slice(1).forEach((r,k)=>{
     const fila=k+2,o={},errs=[];
     for(const c of spec.cols){if(idx[c[0]]==null)continue;const raw=r[idx[c[0]]];
-      if(c[2]==='r'){if(raw===''||raw==null)continue;const v=spec.ref[c[0]](raw);if(!v)errs.push(c[1]+': '+spec.refMsg[c[0]]);else o[c[0]]=v;continue}
+      if(c[2]==='r'){if(raw===''||raw==null)continue;const v=spec.ref[c[0]](raw);if(v==null)errs.push(c[1]+': '+spec.refMsg[c[0]]);else o[c[0]]=v;continue}
       const v=CV[c[2]](raw);if(v!==undefined&&Number.isNaN(v))errs.push(c[1]+' debería ser '+TN[c[2]]);else if(v!==undefined)o[c[0]]=v;
       if(c[3]&&(o[c[0]]===undefined||o[c[0]]===''))errs.push(c[1]+' vacío')}
     if(errs.length){out.errores.push('Fila '+fila+': '+errs.join('; '));return}
@@ -943,9 +1044,9 @@ function analizar(m,rows){
   });
   if(spec.lineas)return analizarPed(out);
   const seen=new Set();
-  out.items=out.items.filter(it=>{const kv=norm(it.o[spec.key]);if(seen.has(kv)){out.errores.push('Fila '+it.fila+': '+spec.key+' repetido en el archivo');return false}seen.add(kv);
-    it.dest=spec.list().find(x=>norm(x[spec.key])===kv);
-    if(!it.dest&&spec.soloActualiza){out.errores.push('Fila '+it.fila+': la zona “'+it.o.nombre+'” no existe (solo se actualizan las zonas cargadas)');return false}
+  out.items=out.items.filter(it=>{const kv=spec.kf?spec.kf(it.o):norm(it.o[spec.key]);if(seen.has(kv)){out.errores.push('Fila '+it.fila+': registro repetido en el archivo');return false}seen.add(kv);
+    it.dest=spec.find?spec.find(it.o):spec.list().find(x=>norm(x[spec.key])===kv);
+    if(!it.dest&&spec.soloActualiza){out.errores.push('Fila '+it.fila+': no existe en el sistema (acá solo se actualizan registros cargados)');return false}
     it.dest?out.act++:out.nuevos++;return true});
   return out;
 }
@@ -971,7 +1072,7 @@ function aplicar(res){
   const spec=IMP[res.m];
   if(spec.lineas){let mx=S.ped.reduce((a,p)=>Math.max(a,+String(p.id).replace(/\D/g,'')||0),1000);
     for(const {g,dest} of res.items){if(dest){dest.cliId=g.cliId;dest.fecha=g.fecha;dest.lineas=g.lineas}else S.ped.push({id:g.id||'P-'+(++mx),cliId:g.cliId,fecha:g.fecha,lineas:g.lineas,estado:'pendiente'})}}
-  else for(const it of res.items){if(it.dest){if(res.m==='cli'&&(it.o.lat!=null||it.o.lng!=null))delete it.dest.sinUbicar;Object.assign(it.dest,it.o)}else{const n=Object.assign(spec.nuevo(),it.o);if(res.m==='cli'&&(n.lat==null||n.lng==null)){n.sinUbicar=true;n.lat=+S.cfg.depo.lat;n.lng=+S.cfg.depo.lng}spec.list().push(n)}}
+  else for(const it of res.items){if(it.dest){if((res.m==='cli'||res.m==='dep')&&(it.o.lat!=null||it.o.lng!=null))delete it.dest.sinUbicar;Object.assign(it.dest,it.o)}else{const n=Object.assign(spec.nuevo(),it.o);if((res.m==='cli'||res.m==='dep')&&(n.lat==null||n.lng==null)){n.sinUbicar=true;n.lat=+depoSel().lat;n.lng=+depoSel().lng}spec.list().push(n)}}
   save();spec.after();
 }
 const pend={};
@@ -992,26 +1093,27 @@ document.addEventListener('click',async e=>{const d=e.target.dataset||{};
   if(d.icancel){delete pend[d.icancel];prev(d.icancel,'');return}
   if(d.iok){const res=pend[d.iok];if(!res)return;delete pend[d.iok];aplicar(res);prev(d.iok,'');toast('Importación lista: '+res.nuevos+(res.nuevos===1?' nuevo, ':' nuevos, ')+res.act+(res.act===1?' actualizado':' actualizados'));return}
   if(d.tpl){const m=d.tpl,spec=IMP[m];const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-    const X=d.fmt==='xlsx';const fmt=(c,v)=>c[2]==='b'?(v?'Sí':'No'):c[2]==='r'?((byId(S.bul,v)||{}).nombre||''):c[2]==='d'?String(v||'').split('-').reverse().join('/'):c[2]==='n'&&v!=null&&!X?String(v).replace('.',','):(v??'');
+    const X=d.fmt==='xlsx';const fmt=(c,v)=>c[2]==='b'?(v?'Sí':'No'):c[2]==='r'?((byId(c[0]==='tipoId'?S.tipos:c[0]==='depoId'?S.depos:c[0]==='zonaId'?S.zonas:S.bul,v)||{nombre:c[0]==='depoId'?'Cualquiera':''}).nombre||''):c[2]==='d'?String(v||'').split('-').reverse().join('/'):c[2]==='n'&&v!=null&&!X?String(v).replace('.',','):(v??'');
     let rows;
     if(spec.lineas)rows=S.ped.slice(0,3).flatMap(p=>p.lineas.map(l=>[p.id,String(p.fecha).split('-').reverse().join('/'),(byId(S.cli,p.cliId)||{}).nombre,(byId(S.art,l.artId)||{}).sku,l.cant]));
-    else rows=spec.list().slice(0,3).map(o=>spec.cols.map(c=>fmt(c,o[c[0]])));
+    else rows=spec.list().slice(0,m==='tar'?6:3).map(o=>spec.cols.map(c=>fmt(c,o[c[0]])));
     const base='plantilla-'+(spec.lineas?'pedidos':norm(spec.t));const aoa=[spec.cols.map(c=>c[1])].concat(rows);
     if(X){try{await loadXlsx();const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=aoa[0].map(t=>({wch:Math.max(12,t.length+2)}));XLSX.utils.book_append_sheet(wb,ws,spec.lineas?'Pedidos':spec.t.replace(/^./,x=>x.toUpperCase()));const r=await bajar(base+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');if(r)toast(r)}catch(err){toast(err.message||'No se pudo crear el Excel')}return}
     const csv='\ufeff'+aoa.map(r=>r.map(q).join(';')).join('\r\n')+'\r\n';
     const r=await bajar(base+'.csv',csv,'text/csv');if(r)toast(r)}
 });
 let geoBusy=false;
-async function geoPendientes(){
-  renderCli();drawClientes();renderPed();refreshAll();
-  const falt=S.cli.filter(c=>c.sinUbicar&&c.dir);if(!falt.length||geoBusy)return;
-  if(!online){$('#cstat').textContent=falt.length+' clientes sin coordenadas quedaron en el depósito: ubicalos con “Marcar” o cargá latitud y longitud.';return}
+async function geoPendientes(m){
+  const isC=m!=='dep',list=isC?S.cli:S.depos,stat=isC?$('#cstat'):$('#dstat2'),redraw=()=>{if(isC){renderCli();drawClientes();renderPed()}else{renderDep();drawDepos()}refreshAll()};
+  redraw();
+  const falt=list.filter(c=>c.sinUbicar&&c.dir);if(!falt.length||geoBusy)return;
+  if(!online){stat.textContent=falt.length+' sin coordenadas quedaron en el depósito: ubicalos con “Marcar” o cargá latitud y longitud.';return}
   geoBusy=true;let ok=0;
-  for(let i=0;i<falt.length;i++){const c=falt[i];$('#cstat').textContent='Ubicando direcciones '+(i+1)+' de '+falt.length+'…';
+  for(let i=0;i<falt.length;i++){const c=falt[i];stat.textContent='Ubicando direcciones '+(i+1)+' de '+falt.length+'…';
     try{const r=await tfetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&q='+encodeURIComponent(c.dir),9000);if(r.length){c.lat=+(+r[0].lat).toFixed(6);c.lng=+(+r[0].lon).toFixed(6);delete c.sinUbicar;ok++}}catch(err){}
     await sleep(1100)}
-  geoBusy=false;save();renderCli();drawClientes();refreshAll();
-  $('#cstat').textContent='Ubicados '+ok+' de '+falt.length+'.'+(ok<falt.length?' Los que faltan están marcados “sin ubicar”: usá “Marcar”.':'');
+  geoBusy=false;save();redraw();
+  stat.textContent='Ubicados '+ok+' de '+falt.length+'.'+(ok<falt.length?' Los que faltan están marcados “sin ubicar”: usá “Marcar”.':'');
 }
 
 /* ---------- Navegación ---------- */
@@ -1019,12 +1121,13 @@ function show(v){
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('act',s.id==='v-'+v));
   if(v==='plan'&&map)setTimeout(()=>{map.invalidateSize();if(lastPts&&lastPts.length>1)map.fitBounds(lastPts,{padding:[30,30],maxZoom:14})},30);
+  if(v==='depositos'){initDmap();setTimeout(()=>{dmap&&dmap.invalidateSize();drawDepos()},30)}
   if(v==='clientes'){initCmap();setTimeout(()=>{cmap&&cmap.invalidateSize();drawClientes()},30)}
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
-function renderTables(){renderVeh();renderArt();renderBul();renderZon();renderParams();renderCli();renderPed();renderViajes()}
+function renderTables(){renderTip();renderVeh();renderTar();renderDep();renderArt();renderBul();renderZon();renderParams();renderCli();renderPed();renderViajes()}
 function boot(){
-  renderImpBars();
+  ensureTarifas();renderImpBars();
   plan=null;$('#fecha').value=S.cfg.fecha;$('#salida').value=S.cfg.salida;$('#pfecha').value=S.cfg.fecha;
   renderChips();renderPinfo();renderInc();renderTables();renderRes();drawPlan();drawClientes();
 }
