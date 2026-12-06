@@ -245,7 +245,7 @@
     dlg(`<h2 id="dlgT">${forzado ? 'Tu suscripción no está activa' : 'Planes de Rutavia'}</h2>
       ${forzado ? '<p>Podés ver tus datos y exportarlos, pero los cambios no se guardan hasta activar un plan.</p>' : e ? `<p class="muted">${h(estadoTxt())}</p>` : ''}
       <div class="planes">${planes}</div>
-      <p class="muted">Precio de lanzamiento, sin IVA. En Argentina se cobra en pesos al cambio del día. Pagá con el mismo email de tu cuenta${email ? ' (' + h(email) + ')' : ''}: activamos el plan dentro de las 24 horas hábiles.</p>
+      <p class="muted">Precio final de lanzamiento, por mes, con Mercado Pago. Se renueva solo y lo cancelás cuando quieras. Pagá con el mismo email de tu cuenta${email ? ' (' + h(email) + ')' : ''}: activamos el plan dentro de las 24 horas hábiles.</p>
       ${aviso ? `<p><a class="btn sm" href="${h(aviso)}" target="_blank" rel="noopener">Ya pagué: avisar por WhatsApp</a></p>` : ''}`);
   }
   function dlgCuenta() {
