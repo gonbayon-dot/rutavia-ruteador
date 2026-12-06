@@ -20,7 +20,7 @@
   const $ = s => document.querySelector(s);
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fecha = d => d ? new Date(d).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
-  const dias = d => Math.max(0, Math.ceil((new Date(d) - Date.now()) / 864e5));
+  const dias = d => { const x = (new Date(d) - Date.now()) / 864e5; return x <= 0 ? 0 : x < 1 ? 1 : Math.round(x); };
   const planNombre = id => ((CFG.planes || []).find(p => p.id === id) || {}).nombre || (id === 'prueba' ? 'Prueba' : id);
   const waLink = t => WA ? 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t) : '';
   const pendKey = () => 'rutavia:emp:' + N.emp.id + ':pend';
