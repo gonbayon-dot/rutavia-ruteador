@@ -11,8 +11,8 @@ window.RUTAVIA_CONFIG = {
   sitio: 'https://gonbayon-dot.github.io',
   whatsapp: '5491131763801',
   planes: [
-    { id: 'arranque', nombre: 'Arranque', precio: 'USD 49', detalle: 'Hasta 3 vehículos y 2 usuarios', link: '' },
-    { id: 'flota',    nombre: 'Flota',    precio: 'USD 129', detalle: 'Hasta 10 vehículos y 5 usuarios', link: '' },
-    { id: 'empresa',  nombre: 'Empresa',  precio: 'Desde USD 349', detalle: 'Hasta 25 vehículos y 15 usuarios', link: '' }
+    { id: 'arranque', nombre: 'Arranque', precio: '$ 69.900', detalle: 'Hasta 3 vehículos y 2 usuarios', link: 'https://mpago.la/1MsNEZM' },
+    { id: 'flota',    nombre: 'Flota',    precio: '$ 189.900', detalle: 'Hasta 10 vehículos y 5 usuarios', link: 'https://mpago.la/1dr69UE' },
+    { id: 'empresa',  nombre: 'Empresa',  precio: '$ 499.900', detalle: 'Hasta 25 vehículos y 15 usuarios', link: 'https://mpago.la/33HvGq8' }
   ]
 };
