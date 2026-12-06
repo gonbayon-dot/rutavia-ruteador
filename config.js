@@ -5,7 +5,7 @@
    - planes[].link: link del plan de suscripción de Mercado Pago. Si queda vacío, el botón abre WhatsApp.
    Mientras supabaseUrl esté vacío, la app funciona solo como demo (sin cuentas). */
 window.RUTAVIA_CONFIG = {
-  geoapifyKey: '',
+  geoapifyKey: '525a2436ffa647e19fc9231d16a55004',
   supabaseUrl: '',
   supabaseAnonKey: '',
   sitio: 'https://gonbayon-dot.github.io',
