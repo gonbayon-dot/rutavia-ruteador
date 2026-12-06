@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-</head>
-<body>
-<title>Rutavia Ruteador</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://router.project-osrm.org https://nominatim.openstreetmap.org; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Rutavia Ruteador (demo)</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
 <style>
 /* VOICE work: tablero operativo de un ruteador de reparto
    IDEA la mesa de despacho: mapa grande a la izquierda, hoja de viajes a la derecha
@@ -305,11 +307,12 @@ details li{margin:4px 0}
     <button class="btn" id="exp">Exportar todo (JSON)</button>
     <label class="btn" style="color:var(--ink);font-size:14px">Importar JSON<input type="file" id="imp" accept=".json,application/json" hidden></label>
     <button class="btn" id="reset">Volver a los datos de ejemplo</button>
-  </div><p class="status" id="dstat"></p></div>
+  </div><p class="status" id="dstat"></p>
+  <p class="status" style="max-width:900px">Tus datos se guardan solo en este navegador: no se suben a ningún servidor de Rutavia. Si borrás los datos del navegador o cambiás de equipo se pierden, así que exportá una copia (JSON) seguido. Para ubicar domicilios y calcular recorridos, las direcciones y coordenadas se envían a los servicios públicos de OpenStreetMap (Nominatim) y OSRM. Esta es una versión de demostración: los tiempos y costos son estimados.</p></div>
 </div></section>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="vendor/leaflet-1.9.4.js"></script>
 <script>
 {
 const KEY='rutavia:ruteador:v1';
@@ -318,6 +321,7 @@ const COLORS=['#0ea5d0','#1fa874','#e08a1e','#7c6cf0','#d4529b','#3b82f6','#8a6d
 const $=s=>document.querySelector(s);
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byId=(list,id)=>list.find(o=>o.id===id);
+const col=c=>/^#[0-9a-fA-F]{3,8}$/.test(String(c||''))?c:'#0a7fa0';
 const uid=p=>p+Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,5);
 const ars=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
 const n1=v=>(+v||0).toLocaleString('es-AR',{maximumFractionDigits:1});
@@ -434,12 +438,29 @@ function migrar(o){
   for(const z of o.zonas){z.urbana=!!z.poly;z.trafico=TF[z.id]||1;for(const t of o.tipos)o.tarifas.push({zonaId:z.id,tipoId:t.id,fijo:+z.fijo||0,porBulto:+z.porBulto||0,porKg:+z.porKg||0,minimo:+z.minimo||0});['vel','fijo','porBulto','porKg','minimo'].forEach(k=>delete z[k])}
   ['depo','minBulto','jornada','choferHora'].forEach(k=>delete c[k]);o.v=2;return o;
 }
-S=migrar(S);if(!S)S=demo();
+function validar(o){
+  o=migrar(o);if(!o)return null;
+  const arr=['zonas','tipos','veh','depos','tarifas','cli','bul','art','ped','inc','viajes'];
+  for(const k of arr){if(o[k]==null)o[k]=[];if(!Array.isArray(o[k]))return null;o[k]=o[k].filter(x=>x&&typeof x==='object'&&!Array.isArray(x))}
+  if(!o.cfg||typeof o.cfg!=='object'||Array.isArray(o.cfg))return null;
+  if(!o.zonas.length||!o.depos.length)return null;
+  const num=v=>Number.isFinite(+v)?+v:0;
+  for(const c of o.cli.concat(o.depos)){c.lat=num(c.lat);c.lng=num(c.lng)}
+  for(const p of o.ped){if(!Array.isArray(p.lineas))p.lineas=[];p.lineas=p.lineas.filter(l=>l&&typeof l==='object')}
+  for(const v of o.viajes){if(!Array.isArray(v.stops))v.stops=[];if(!Array.isArray(v.line))v.line=[];if(v.geom!=null&&!Array.isArray(v.geom))v.geom=null}
+  for(const z of o.zonas){if(z.poly!=null&&!(Array.isArray(z.poly)&&z.poly.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite))))delete z.poly}
+  for(const ic of o.inc){ic.lat=num(ic.lat);ic.lng=num(ic.lng);ic.radio=Math.max(100,num(ic.radio)||600)}
+  o.cfg.fecha=/^\d{4}-\d{2}-\d{2}$/.test(o.cfg.fecha)?o.cfg.fecha:today();o.cfg.salida=/^\d{1,2}:\d{2}$/.test(o.cfg.salida)?o.cfg.salida:'07:30';
+  return o;
+}
+try{S=validar(S)}catch(e){S=null}
+if(!S){try{const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+':respaldo-danado',raw)}catch(e){}S=demo()}
 const depoSel=()=>S.depos.find(d=>d.id===S.cfg.depoId)||S.depos[0]||{id:'',nombre:'Sin depósito',lat:-34.6037,lng:-58.3816};
 const tipoDe=v=>S.tipos.find(t=>t.id===v.tipoId)||S.tipos[0]||{};
 function vehFull(v){const t=tipoDe(v);return Object.assign({},t,v,{tipo:t.nombre||'',tipoId:v.tipoId,id:v.id})}
 function ensureTarifas(){for(const z of S.zonas)for(const t of S.tipos)if(!S.tarifas.some(r=>r.zonaId===z.id&&r.tipoId===t.id))S.tarifas.push({zonaId:z.id,tipoId:t.id,fijo:0,porBulto:0,porKg:0,minimo:0});S.tarifas=S.tarifas.filter(r=>byId(S.zonas,r.zonaId)&&byId(S.tipos,r.tipoId))}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let saveWarned=0;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(Date.now()-saveWarned>20000){saveWarned=Date.now();setTimeout(()=>toast('No se pudo guardar: el navegador no tiene más espacio o bloquea el guardado. Exportá tus datos (pestaña Tarifario › Datos) y borrá viajes viejos.'),0)}}}
 
 /* ---------- Geometría y zonas ---------- */
 function hav(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
@@ -492,7 +513,7 @@ function baseTiles(m){
   t.on('tileload',()=>{tilesOk=true;$('#mapnote').hidden=true});
   t.on('tileerror',()=>{if(!tilesOk){const n=$('#mapnote');n.hidden=false;n.textContent='El mapa de calles no carga en esta vista. Abrí el archivo en el navegador para verlo; las rutas y cálculos funcionan igual.'}});
 }
-function pinIcon(txt,color,cls,size){size=size||24;return L.divIcon({className:'',html:`<div class="pin ${cls||''}" style="width:${size}px;height:${size}px;background:${color||''}">${h(txt)}</div>`,iconSize:[size,size],iconAnchor:[size/2,size/2]})}
+function pinIcon(txt,color,cls,size){size=size||24;return L.divIcon({className:'',html:`<div class="pin ${cls||''}" style="width:${size}px;height:${size}px;background:${color?col(color):''}">${h(txt)}</div>`,iconSize:[size,size],iconAnchor:[size/2,size/2]})}
 function initMaps(){
   if(!hasL){$('#map').innerHTML='<p class="empty" style="padding:20px">No se pudo cargar la librería de mapas.</p>';return}
   map=L.map('map',{zoomControl:true}).setView([-34.62,-58.45],11);baseTiles(map);layer=L.layerGroup().addTo(map);
@@ -687,7 +708,7 @@ function gmaps(pts){return 'https://www.google.com/maps/dir/'+pts.slice(0,11).ma
 function renderRes(){
   const el=$('#res');
   if(!plan){$('#save').hidden=true;const vs=lastConf?S.viajes.filter(v=>lastConf.includes(v.id)):[];
-    el.innerHTML=vs.length?`<div class="box"><h2>${vs.length} viajes confirmados</h2><p class="status" style="margin:0 0 8px">Cada hoja de ruta tiene el orden de entregas, horarios, carga y lugar para la firma de cada cliente.</p>${vs.map(v=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span><span class="dot" style="background:${h(v.color)}"></span> <b>${h(v.id)}</b> · ${h(v.patente)} · ${h(v.chofer||'sin chofer')}</span><span>${hojaBtns(v.id)}</span></div>`).join('')}<div class="row"><button class="btn sm" data-hall="${h(vs.map(v=>v.id).join(','))}">Todas las hojas en un PDF</button></div><p class="status hst"></p></div>`:'';return}
+    el.innerHTML=vs.length?`<div class="box"><h2>${vs.length} viajes confirmados</h2><p class="status" style="margin:0 0 8px">Cada hoja de ruta tiene el orden de entregas, horarios, carga y lugar para la firma de cada cliente.</p>${vs.map(v=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:8px"><span><span class="dot" style="background:${col(v.color)}"></span> <b>${h(v.id)}</b> · ${h(v.patente)} · ${h(v.chofer||'sin chofer')}</span><span>${hojaBtns(v.id)}</span></div>`).join('')}<div class="row"><button class="btn sm" data-hall="${h(vs.map(v=>v.id).join(','))}">Todas las hojas en un PDF</button></div><p class="status hst"></p></div>`:'';return}
   const T=plan.trips;const km=T.reduce((a,t)=>a+t.s.km,0),cost=T.reduce((a,t)=>a+t.s.cost,0),ing=T.reduce((a,t)=>a+t.ingreso,0);
   const nst=T.reduce((a,t)=>a+t.route.length,0),ok=T.reduce((a,t)=>a+t.s.legs.filter(l=>l.idx&&l.tarde<=0.5).length,0);
   const dk=T.reduce((a,t)=>a+t.s.km-t.s0.km,0),dm=T.reduce((a,t)=>a+t.s.min-t.s0.min,0);
@@ -787,7 +808,7 @@ function renderBul(){grid($('#btable'),S.bul,[{k:'nombre',l:'Bulto'},{k:'taraKg'
 function renderArt(){grid($('#atable'),S.art,[{k:'sku',l:'SKU',c:'sh'},{k:'nombre',l:'Artículo'},{k:'bultoId',l:'Viaja en',t:'sel',o:selBul},{k:'uxb',l:'Unid. por bulto',t:'num',c:'sh'},{k:'kgU',l:'Kg por unidad',t:'num',c:'sh'},{k:'frio',l:'Frío',t:'bool'},
   {k:'_',l:'Bulto lleno',ro:a=>{const b=byId(S.bul,a.bultoId)||{taraKg:0,m3:0};return n1(a.uxb*a.kgU+(+b.taraKg))+' kg · '+(+b.m3).toLocaleString('es-AR')+' m³'}}],
   {after:()=>{renderArt();renderPed();refreshAll()},canDel:a=>S.ped.some(p=>p.lineas.some(l=>l.artId===a.id))?'Hay pedidos con este artículo':''})}
-function renderZon(){grid($('#ztable'),S.zonas,[{k:'nombre',l:'Zona',c:'sh'},{k:'_',l:'Detección',ro:z=>z.poly?'polígono':'conurbano '+z.regla},{k:'restringida',l:'Restringida',t:'bool'},{k:'maxPbt',l:'PBT máx kg',t:'num'},{k:'desde',l:'Restricción desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'urbana',l:'Urbana',t:'bool'},{k:'trafico',l:'Factor tránsito',t:'num',c:'sh'}],{noDel:true,after:()=>{renderPed();renderCli();refreshAll()}})}
+function renderZon(){grid($('#ztable'),S.zonas,[{k:'nombre',l:'Zona',c:'sh'},{k:'_',l:'Detección',ro:z=>z.poly?'polígono':'conurbano '+h(z.regla)},{k:'restringida',l:'Restringida',t:'bool'},{k:'maxPbt',l:'PBT máx kg',t:'num'},{k:'desde',l:'Restricción desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'urbana',l:'Urbana',t:'bool'},{k:'trafico',l:'Factor tránsito',t:'num',c:'sh'}],{noDel:true,after:()=>{renderPed();renderCli();refreshAll()}})}
 function renderParams(){
   const P=[['salida','Salida del depósito','time'],['frioPct','Recargo por frío (%)','num'],['pico','Factor hora pico (7 a 10 y 17 a 20 h)','num'],['penTarde','Penalidad por minuto tarde ($)','num']];
   $('#params').innerHTML=P.map(([k,l,t])=>`<label>${l}<input type="${t==='num'?'number':'time'}" step="any" data-p="${k}" value="${h(S.cfg[k])}"></label>`).join('')+'<p class="status" style="grid-column:1/-1;margin:0">Velocidades, tiempos de parada, jornada y costos se cargan por tipo de vehículo, en la pestaña Vehículos.</p>';
@@ -855,7 +876,7 @@ function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',
      if(pk!=null){pickCli=pickCli===+pk?null:+pk;renderCli();if(pickCli!=null){$('#cstat').textContent='Tocá el mapa para ubicar a '+S.cli[pickCli].nombre;}else $('#cstat').textContent='';return}
      if(g!=null)await geolocalizar(+g);
    }})}
-function onCmapClick(e){if(pickCli==null)return;const c=S.cli[pickCli];c.lat=+e.latlng.lat.toFixed(6);c.lng=+e.latlng.lng.toFixed(6);delete c.sinUbicar;c.geo='manual';c.geoMsg='Punto marcado a mano en el mapa';pickCli=null;save();renderCli();drawClientes();refreshAll();$('#cstat').textContent=c.nombre+' ubicado en '+h(zonaDe(c.lat,c.lng).nombre)+'.'}
+function onCmapClick(e){if(pickCli==null)return;const c=S.cli[pickCli];c.lat=+e.latlng.lat.toFixed(6);c.lng=+e.latlng.lng.toFixed(6);delete c.sinUbicar;c.geo='manual';c.geoMsg='Punto marcado a mano en el mapa';pickCli=null;save();renderCli();drawClientes();refreshAll();$('#cstat').textContent=c.nombre+' ubicado en '+zonaDe(c.lat,c.lng).nombre+'.'}
 function drawClientes(focus,abrir){
   if(!cmap)return;clayer.clearLayers();drawZonas(clayer);
   S.depos.forEach(d=>L.marker([d.lat,d.lng],{icon:pinIcon('DEP','#0e1b2e','dep',30)}).bindPopup('<b>'+h(d.nombre)+'</b>').addTo(clayer));
@@ -924,14 +945,14 @@ $('#bnew').onclick=()=>{S.bul.push({id:uid('B'),nombre:'Bulto nuevo',taraKg:0,m3
 function renderViajes(){
   const el=$('#vlist');
   if(!S.viajes.length){el.innerHTML='<p class="empty">Todavía no confirmaste viajes. Armalos en “Armar viajes” y tocá “Confirmar viajes y crear hojas de ruta”.</p>';return}
-  el.innerHTML=`<div class="scroll"><table><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Chofer</th><th>Entregas</th><th>Km</th><th>Horario</th><th>Costo</th><th>Tarifa</th><th>Margen</th><th>Estado</th><th></th></tr></thead><tbody>${S.viajes.map((v,i)=>{const late=v.stops.filter(s=>s.tarde>0.5).length;return `<tr><td style="white-space:nowrap"><span class="dot" style="background:${h(v.color)}"></span> <b>${h(v.id)}</b></td><td style="white-space:nowrap">${h(fechaAR(v.fecha))}</td><td style="white-space:nowrap">${h(v.patente)}<br><small style="color:var(--mut)">${h(v.tipo)}</small></td><td><input class="tx" style="min-width:9em" data-vch="${i}" value="${h(v.chofer||'')}" aria-label="Chofer" placeholder="Chofer"><input class="tx" style="min-width:9em;margin-top:4px" data-vtel="${i}" value="${h(v.tel||'')}" aria-label="Teléfono" placeholder="Teléfono"></td><td>${v.stops.length}${late?` <span class="tag late">${late} tarde</span>`:''}</td><td style="white-space:nowrap">${n1(v.km)}${v.real?'':' *'}</td><td style="white-space:nowrap">${h(v.salida)} a ${hm(v.fin)}</td><td style="white-space:nowrap">${ars.format(v.costo)}</td><td style="white-space:nowrap">${ars.format(v.ingreso)}</td><td style="white-space:nowrap">${v.ingreso?Math.round((v.ingreso-v.costo)/v.ingreso*100):0}%</td>
+  el.innerHTML=`<div class="scroll"><table><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Chofer</th><th>Entregas</th><th>Km</th><th>Horario</th><th>Costo</th><th>Tarifa</th><th>Margen</th><th>Estado</th><th></th></tr></thead><tbody>${S.viajes.map((v,i)=>{const late=v.stops.filter(s=>s.tarde>0.5).length;return `<tr><td style="white-space:nowrap"><span class="dot" style="background:${col(v.color)}"></span> <b>${h(v.id)}</b></td><td style="white-space:nowrap">${h(fechaAR(v.fecha))}</td><td style="white-space:nowrap">${h(v.patente)}<br><small style="color:var(--mut)">${h(v.tipo)}</small></td><td><input class="tx" style="min-width:9em" data-vch="${i}" value="${h(v.chofer||'')}" aria-label="Chofer" placeholder="Chofer"><input class="tx" style="min-width:9em;margin-top:4px" data-vtel="${i}" value="${h(v.tel||'')}" aria-label="Teléfono" placeholder="Teléfono"></td><td>${v.stops.length}${late?` <span class="tag late">${late} tarde</span>`:''}</td><td style="white-space:nowrap">${n1(v.km)}${v.real?'':' *'}</td><td style="white-space:nowrap">${h(v.salida)} a ${hm(v.fin)}</td><td style="white-space:nowrap">${ars.format(v.costo)}</td><td style="white-space:nowrap">${ars.format(v.ingreso)}</td><td style="white-space:nowrap">${v.ingreso?Math.round((v.ingreso-v.costo)/v.ingreso*100):0}%</td>
   <td><select data-vest="${i}" aria-label="Estado" style="min-width:8.5em">${['Planificado','En curso','Entregado','Cancelado'].map(s=>`<option ${s===v.estado?'selected':''}>${s}</option>`).join('')}</select></td>
   <td><div style="display:flex;flex-wrap:wrap;gap:6px;min-width:230px">${hojaBtns(v.id)} <button class="btn sm" data-vver="${i}">Ver en mapa</button> <button class="btn sm" data-vcp="${i}">Copiar texto</button> <button class="x" data-vdel="${i}" aria-label="Eliminar viaje">×</button></div></td></tr>`}).join('')}</tbody></table></div><p class="status" id="vstat"></p><p class="status">* km estimados en línea recta (el viaje se armó sin servicio de calles).</p>`;
 }
 $('#vlist').addEventListener('change',e=>{const t=e.target.dataset;if(t.vch!=null){S.viajes[+t.vch].chofer=e.target.value;save();return}if(t.vtel!=null){S.viajes[+t.vtel].tel=e.target.value;save();return}if(t.vest==null)return;S.viajes[+t.vest].estado=e.target.value;save()});
 $('#vlist').addEventListener('click',async e=>{
   const t=e.target.dataset;
-  if(t.vver!=null){const v=S.viajes[+t.vver];show('plan');drawPlan([{color:v.color,geom:v.geom,line:v.line,stops:v.stops.map((s,n)=>({lat:s.lat,lng:s.lng,n:n+1,txt:'<b>'+h(s.cli)+'</b><br>'+h(v.id)+' · llega '+hm(s.arr)}))}]);$('#status').textContent='Mostrando el viaje '+v.id+'. Tocá “Armar viajes” para volver a planificar.';return}
+  if(t.vver!=null){const v=S.viajes[+t.vver];show('plan');drawPlan([{color:col(v.color),geom:v.geom,line:v.line,stops:v.stops.map((s,n)=>({lat:s.lat,lng:s.lng,n:n+1,txt:'<b>'+h(s.cli)+'</b><br>'+h(v.id)+' · llega '+hm(s.arr)}))}]);$('#status').textContent='Mostrando el viaje '+v.id+'. Tocá “Armar viajes” para volver a planificar.';return}
   if(t.vcp!=null){const v=S.viajes[+t.vcp];const txt=[`Viaje ${v.id} · ${v.patente} (${v.tipo}) · ${v.fecha} · salida ${v.salida}`].concat(v.stops.map((s,n)=>`${n+1}. ${hm(s.arr)} ${s.cli} · ${s.dir} · ${s.pedId} · ${s.bultos} bultos, ${n0(s.kg)} kg`),[`Regreso ${hm(v.fin)} · ${n1(v.km)} km`]).join('\n');
     try{await navigator.clipboard.writeText(txt);toast('Hoja de ruta copiada')}catch(err){toast('No se pudo copiar')}return}
   if(t.vdel!=null){const b=e.target;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='¿Borrar?';return}
@@ -940,7 +961,7 @@ $('#vlist').addEventListener('click',async e=>{
 
 /* ---------- Hoja de ruta (PDF) y envío al chofer ---------- */
 let pdfP=null;
-function loadPdf(){if(window.jspdf)return Promise.resolve();if(!pdfP)pdfP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>{pdfP=null;ko(new Error('No se pudo cargar el generador de PDF.'))};document.head.appendChild(s)});return pdfP}
+function loadPdf(){if(window.jspdf)return Promise.resolve();if(!pdfP)pdfP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/jspdf-4.2.1.umd.min.js';s.onload=ok;s.onerror=()=>{pdfP=null;ko(new Error('No se pudo cargar el generador de PDF.'))};document.head.appendChild(s)});return pdfP}
 const lat1=s=>String(s??'').replace(/[‐-―]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'');
 const fechaAR=f=>String(f||'').split('-').reverse().join('/');
 function hojaDoc(vs){
@@ -1022,13 +1043,18 @@ $('#exp').onclick=async()=>{
   const txt=JSON.stringify(S,null,1),name='rutavia-datos-'+today()+'.json';
   $('#dstat').textContent=await bajar(name,txt,'application/json');
 };
-$('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.v!==1||!Array.isArray(j.cli))throw 0;S=j;save();boot();$('#dstat').textContent='Datos importados.'}catch(err){$('#dstat').textContent='El archivo no tiene el formato de Rutavia.'}e.target.value=''};
+$('#imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>20e6){$('#dstat').textContent='El archivo es demasiado grande para ser una copia de Rutavia.';return}
+  let j=null;try{j=validar(JSON.parse(await f.text()))}catch(err){j=null}
+  if(!j){$('#dstat').textContent='El archivo no tiene el formato de Rutavia.';return}
+  if(!confirm('Se van a reemplazar todos los datos de este navegador por los del archivo ('+j.cli.length+' clientes, '+j.ped.length+' pedidos, '+j.viajes.length+' viajes). ¿Seguir?'))return;
+  const prevS=S;S=j;try{save();boot();$('#dstat').textContent='Datos importados.'}catch(err){S=prevS;save();boot();$('#dstat').textContent='El archivo tiene datos que no se pueden usar. No se importó nada.'}};
 $('#reset').onclick=e=>{const b=e.target;if(!b.classList.contains('on')){b.classList.add('on');b.textContent='¿Seguro? Se pierden tus cambios';setTimeout(()=>{b.classList.remove('on');b.textContent='Volver a los datos de ejemplo'},4000);return}S=demo();save();boot();b.classList.remove('on');b.textContent='Volver a los datos de ejemplo';$('#dstat').textContent='Datos de ejemplo restablecidos.'};
 
 /* ---------- Importación masiva (Excel / CSV) ---------- */
 async function bajar(name,text,type){
   try{const d=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(d){await d.save({filename:name,data:text});return 'Archivo listo.'}}catch(err){if(err&&err.code==='declined')return ''}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();return 'Descarga iniciada.';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return 'Descarga iniciada.';
 }
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 const pad2=n=>String(n).padStart(2,'0');
@@ -1044,7 +1070,14 @@ function cvDate(v){if(v===''||v==null)return undefined;if(isDate(v))return v.get
 const CV={n:cvNum,b:cvBool,h:cvTime,d:cvDate,t:v=>v===''||v==null?undefined:String(v).trim()};
 const TN={n:'un número',b:'Sí o No',h:'una hora (08:00)',d:'una fecha (dd/mm/aaaa)'};
 let xlsxP=null;
-function loadXlsx(){if(window.XLSX)return Promise.resolve();if(!xlsxP)xlsxP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{xlsxP=null;ko(new Error('No se pudo cargar el lector de Excel. Guardá el archivo como CSV y probá de nuevo.'))};document.head.appendChild(s)});return xlsxP}
+function loadXlsx(){if(window.ExcelJS)return Promise.resolve();if(!xlsxP)xlsxP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/exceljs-4.4.0.min.js';s.onload=ok;s.onerror=()=>{xlsxP=null;ko(new Error('No se pudo cargar el lector de Excel. Guardá el archivo como CSV y probá de nuevo.'))};document.head.appendChild(s)});return xlsxP}
+const pad2u=n=>String(n).padStart(2,'0');
+function xlsCell(v){
+  if(v==null)return '';
+  if(v instanceof Date){if(isNaN(v))return '';if(v.getUTCFullYear()<1900)return pad2u(v.getUTCHours())+':'+pad2u(v.getUTCMinutes());return v.getUTCFullYear()+'-'+pad2u(v.getUTCMonth()+1)+'-'+pad2u(v.getUTCDate())}
+  if(typeof v==='object'){if(Array.isArray(v.richText))return v.richText.map(r=>r.text).join('');if('result' in v)return xlsCell(v.result);if('text' in v)return xlsCell(v.text);if(v.error)return '';return ''}
+  return v;
+}
 function parseCsv(txt){
   txt=txt.replace(/^﻿/,'');const first=txt.split(/\r?\n/)[0]||'';
   const del=[';','\t',','].map(d=>[d,first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
@@ -1056,8 +1089,12 @@ function parseCsv(txt){
   return rows;
 }
 async function readFile(f){
-  if(/\.(xlsx|xlsm|xls|ods)$/i.test(f.name)){await loadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}
-  return parseCsv(await f.text());
+  if(f.size>15e6)throw new Error('El archivo es muy grande (máximo 15 MB). Dividilo en partes.');
+  if(/\.(xls|ods)$/i.test(f.name))throw new Error('Ese formato no se puede leer. Guardalo como Excel (.xlsx) o CSV y probá de nuevo.');
+  if(/\.(xlsx|xlsm)$/i.test(f.name)){await loadXlsx();const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());const ws=wb.worksheets[0];if(!ws)return [];
+    const rows=[];ws.eachRow({includeEmpty:true},(row,n)=>{const vals=[];for(let c=1;c<=Math.max(1,row.cellCount);c++)vals.push(xlsCell(row.getCell(c).value));rows[n-1]=vals});
+    return Array.from(rows,r=>r||[]).slice(0,20000)}
+  return parseCsv(await f.text()).slice(0,20000);
 }
 const zonaPorNombre=n=>S.zonas.find(z=>norm(z.nombre)===norm(n));
 const IMP={
@@ -1139,7 +1176,7 @@ function aplicar(res){
   save();spec.after();
 }
 const pend={};
-function renderImpBars(){document.querySelectorAll('.impbar').forEach(el=>{const m=el.dataset.m;el.innerHTML=`<b>Importación masiva</b><label class="btn sm pri">Subir Excel o CSV<input type="file" accept=".csv,.txt,.xlsx,.xls,.xlsm,.ods" data-imp="${m}" hidden></label><button class="btn sm" data-tpl="${m}" data-fmt="xlsx">Plantilla Excel</button><button class="btn sm" data-tpl="${m}" data-fmt="csv">Plantilla CSV</button><span class="status">Completá la plantilla (una fila por ${IMP[m].lineas?'artículo de cada pedido':'registro'}) y subila. Antes de guardar vas a ver una vista previa.</span>`})}
+function renderImpBars(){document.querySelectorAll('.impbar').forEach(el=>{const m=el.dataset.m;el.innerHTML=`<b>Importación masiva</b><label class="btn sm pri">Subir Excel o CSV<input type="file" accept=".csv,.txt,.xlsx,.xlsm" data-imp="${m}" hidden></label><button class="btn sm" data-tpl="${m}" data-fmt="xlsx">Plantilla Excel</button><button class="btn sm" data-tpl="${m}" data-fmt="csv">Plantilla CSV</button><span class="status">Completá la plantilla (una fila por ${IMP[m].lineas?'artículo de cada pedido':'registro'}) y subila. Antes de guardar vas a ver una vista previa.</span>`})}
 function prev(m,html){const el=document.querySelector('.impprev[data-m="'+m+'"]');el.innerHTML=html;el.hidden=!html}
 document.addEventListener('change',async e=>{const m=e.target.dataset&&e.target.dataset.imp;if(!m)return;const f=e.target.files[0];e.target.value='';if(!f)return;
   prev(m,'<p class="status">Leyendo '+h(f.name)+'…</p>');
@@ -1155,13 +1192,13 @@ document.addEventListener('change',async e=>{const m=e.target.dataset&&e.target.
 document.addEventListener('click',async e=>{const d=e.target.dataset||{};
   if(d.icancel){delete pend[d.icancel];prev(d.icancel,'');return}
   if(d.iok){const res=pend[d.iok];if(!res)return;delete pend[d.iok];aplicar(res);prev(d.iok,'');toast('Importación lista: '+res.nuevos+(res.nuevos===1?' nuevo, ':' nuevos, ')+res.act+(res.act===1?' actualizado':' actualizados'));return}
-  if(d.tpl){const m=d.tpl,spec=IMP[m];const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  if(d.tpl){const m=d.tpl,spec=IMP[m];const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+([.,]\d+)?$/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
     const X=d.fmt==='xlsx';const fmt=(c,v)=>c[2]==='b'?(v?'Sí':'No'):c[2]==='r'?((byId(c[0]==='tipoId'?S.tipos:c[0]==='depoId'?S.depos:c[0]==='zonaId'?S.zonas:S.bul,v)||{nombre:c[0]==='depoId'?'Cualquiera':''}).nombre||''):c[2]==='d'?String(v||'').split('-').reverse().join('/'):c[2]==='n'&&v!=null&&!X?String(v).replace('.',','):(v??'');
     let rows;
     if(spec.lineas)rows=S.ped.slice(0,3).flatMap(p=>p.lineas.map(l=>[p.id,String(p.fecha).split('-').reverse().join('/'),(byId(S.cli,p.cliId)||{}).nombre,(byId(S.art,l.artId)||{}).sku,l.cant]));
     else rows=spec.list().slice(0,m==='tar'?6:3).map(o=>spec.cols.map(c=>fmt(c,o[c[0]])));
     const base='plantilla-'+(spec.lineas?'pedidos':norm(spec.t));const aoa=[spec.cols.map(c=>c[1])].concat(rows);
-    if(X){try{await loadXlsx();const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=aoa[0].map(t=>({wch:Math.max(12,t.length+2)}));XLSX.utils.book_append_sheet(wb,ws,spec.lineas?'Pedidos':spec.t.replace(/^./,x=>x.toUpperCase()));const r=await bajar(base+'.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');if(r)toast(r)}catch(err){toast(err.message||'No se pudo crear el Excel')}return}
+    if(X){try{await loadXlsx();const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet(spec.lineas?'Pedidos':spec.t.replace(/^./,x=>x.toUpperCase()));ws.addRows(aoa.map(r=>r.map(v=>typeof v==='string'&&/^[=+\-@]/.test(v)&&!/^-?\d+([.,]\d+)?$/.test(v)?"'"+v:v)));ws.columns.forEach((c,i)=>{c.width=Math.max(12,String(aoa[0][i]||'').length+2)});ws.getRow(1).font={bold:true};const buf=await wb.xlsx.writeBuffer();const r=await bajar(base+'.xlsx',buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');if(r)toast(r)}catch(err){toast(err.message||'No se pudo crear el Excel')}return}
     const csv='\ufeff'+aoa.map(r=>r.map(q).join(';')).join('\r\n')+'\r\n';
     const r=await bajar(base+'.csv',csv,'text/csv');if(r)toast(r)}
 });
