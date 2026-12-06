@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://router.project-osrm.org https://nominatim.openstreetmap.org; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://maps.geoapify.com; connect-src 'self' https://router.project-osrm.org https://nominatim.openstreetmap.org https://api.geoapify.com https://*.supabase.co; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Rutavia Ruteador (demo)</title>
+<title>Rutavia · Ruteador</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -138,6 +138,21 @@ details li{margin:4px 0}
 .empty{color:var(--mut);font-size:14px;padding:10px 0}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;z-index:3000;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+.acct{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pill{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid #2b4566;color:#cfe3f2;background:none;cursor:pointer;white-space:nowrap}
+.pill.warn{border-color:var(--amber);color:var(--amber)}.pill.bad{border-color:var(--red);color:#ff8a80}.pill.ok{border-color:var(--green);color:var(--green)}
+.topbtn{background:var(--cyan);color:#0e1b2e;border:0;border-radius:8px;padding:5px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.sync{font-size:12px;color:#9fb0c4;white-space:nowrap}
+dialog.dlg{border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.dlg::backdrop{background:rgba(8,16,28,.55)}
+.dlg .in{padding:20px 22px 22px}.dlg h2{margin-bottom:6px}.dlg form{display:grid;gap:10px;margin-top:12px}
+.dlg label input{width:100%}.dlg .x2{float:right;background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:var(--mut)}
+.dlg .tabs2{display:flex;gap:6px;margin:10px 0 4px}.dlg .tabs2 button{flex:1}
+.dlg .err{color:var(--redT);font-size:14px;min-height:1.2em;margin:0}
+.dlg .chk{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:14px}.dlg .chk input{flex:none;margin-top:2px}
+.planes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.planes .box{margin:0;display:flex;flex-direction:column;gap:6px}.planes b.pr{font:800 22px/1 Montserrat,sans-serif}
+.muted{color:var(--mut);font-size:14px}
 /* Leaflet (estilos mínimos, en línea) */
 .leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
 .leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent;font-family:Inter,sans-serif;touch-action:none}
@@ -182,9 +197,10 @@ details li{margin:4px 0}
 <header class="top">
   <div class="brand">
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22c7f0"/><stop offset="1" stop-color="#2bc48a"/></linearGradient></defs><path d="M5 25 L13 15 L19 20 L27 7" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 6 L27 7 L26 13" fill="none" stroke="#2bc48a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="25" r="3" fill="#22c7f0"/><circle cx="13" cy="15" r="3" fill="#22c7f0"/><circle cx="19" cy="20" r="3" fill="#2bc48a"/></svg>
-    <b>RUTAVIA</b><span>Ruteador · prototipo</span>
+    <b>RUTAVIA</b><span>Ruteador</span>
   </div>
   <span class="mode" id="mode">Comprobando servicios de mapa…</span>
+  <div class="acct" id="acct" hidden><span class="sync" id="sync"></span><button class="pill" id="planPill" hidden></button><button class="topbtn" id="acctBtn">Ingresar</button></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-v="plan" aria-selected="true">Armar viajes</button>
     <button role="tab" data-v="viajes" aria-selected="false">Viajes</button>
@@ -308,14 +324,19 @@ details li{margin:4px 0}
     <label class="btn" style="color:var(--ink);font-size:14px">Importar JSON<input type="file" id="imp" accept=".json,application/json" hidden></label>
     <button class="btn" id="reset">Volver a los datos de ejemplo</button>
   </div><p class="status" id="dstat"></p>
-  <p class="status" style="max-width:900px">Tus datos se guardan solo en este navegador: no se suben a ningún servidor de Rutavia. Si borrás los datos del navegador o cambiás de equipo se pierden, así que exportá una copia (JSON) seguido. Para ubicar domicilios y calcular recorridos, las direcciones y coordenadas se envían a los servicios públicos de OpenStreetMap (Nominatim) y OSRM. Esta es una versión de demostración: los tiempos y costos son estimados.</p></div>
+  <p class="status" style="max-width:900px">Con una cuenta, tus datos se guardan en la nube y solo los ve tu empresa. En la demo sin cuenta se guardan solo en este navegador: si borrás los datos del navegador o cambiás de equipo se pierden. En los dos casos podés exportar una copia (JSON) cuando quieras. Para ubicar domicilios y calcular recorridos, las direcciones y coordenadas se envían a proveedores de mapas (Geoapify con cuenta; OpenStreetMap y OSRM en la demo). Los tiempos y costos son estimados. <a href="https://gonbayon-dot.github.io/terminos.html" target="_blank" rel="noopener">Términos</a> · <a href="https://gonbayon-dot.github.io/privacidad.html" target="_blank" rel="noopener">Privacidad</a></p></div>
 </div></section>
 <div class="toast" id="toast" role="status"></div>
+<dialog class="dlg" id="dlg" aria-labelledby="dlgT"><div class="in" id="dlgIn"></div></dialog>
 
 <script src="vendor/leaflet-1.9.4.js"></script>
+<script src="config.js"></script>
+<script src="vendor/supabase-js-2.120.0.js"></script>
+<script src="cuenta.js"></script>
 <script>
 {
-const KEY='rutavia:ruteador:v1';
+const KEY0='rutavia:ruteador:v1';let KEY=KEY0;
+const CFG=window.RUTAVIA_CONFIG||{};
 const OSRM='https://router.project-osrm.org';
 const COLORS=['#0ea5d0','#1fa874','#e08a1e','#7c6cf0','#d4529b','#3b82f6','#8a6d3b'];
 const $=s=>document.querySelector(s);
@@ -460,7 +481,7 @@ const tipoDe=v=>S.tipos.find(t=>t.id===v.tipoId)||S.tipos[0]||{};
 function vehFull(v){const t=tipoDe(v);return Object.assign({},t,v,{tipo:t.nombre||'',tipoId:v.tipoId,id:v.id})}
 function ensureTarifas(){for(const z of S.zonas)for(const t of S.tipos)if(!S.tarifas.some(r=>r.zonaId===z.id&&r.tipoId===t.id))S.tarifas.push({zonaId:z.id,tipoId:t.id,fijo:0,porBulto:0,porKg:0,minimo:0});S.tarifas=S.tarifas.filter(r=>byId(S.zonas,r.zonaId)&&byId(S.tipos,r.tipoId))}
 let saveWarned=0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(Date.now()-saveWarned>20000){saveWarned=Date.now();setTimeout(()=>toast('No se pudo guardar: el navegador no tiene más espacio o bloquea el guardado. Exportá tus datos (pestaña Tarifario › Datos) y borrá viajes viejos.'),0)}}}
+function save(){if(window.__nube)window.__nube.cambio();if(window.__nube&&window.__nube.soloLectura())return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(Date.now()-saveWarned>20000){saveWarned=Date.now();setTimeout(()=>toast('No se pudo guardar: el navegador no tiene más espacio o bloquea el guardado. Exportá tus datos (pestaña Tarifario › Datos) y borrá viajes viejos.'),0)}}}
 
 /* ---------- Geometría y zonas ---------- */
 function hav(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
@@ -488,28 +509,75 @@ function tarifaPara(c,tipoId){
 
 /* ---------- Servicios externos ---------- */
 let online=false;
-async function tfetch(url,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||8000);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+// Proveedor de mapas: la demo pública usa los servicios gratuitos de OpenStreetMap/OSRM (permitido para demos sin cobro);
+// las cuentas de clientes usan Geoapify (plan con uso comercial). Nunca se mezclan.
+const GKEY=String(CFG.geoapifyKey||'').trim();
+let PROV='osm';
+const usaGeo=()=>PROV==='geoapify';
+async function tfetch(url,ms,opt){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||8000);try{const r=await fetch(url,Object.assign({signal:ac.signal},opt||{}));if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+const GA='https://api.geoapify.com/v1/';
+const gk=()=>'apiKey='+encodeURIComponent(GKEY);
 async function checkOnline(){
-  try{const j=await tfetch(OSRM+'/route/v1/driving/-58.38,-34.60;-58.39,-34.61?overview=false',6000);online=j.code==='Ok'}catch(e){online=false}
-  const m=$('#mode');m.textContent=online?'Calles reales: OSRM + OpenStreetMap':'Modo estimado: línea recta × 1,3';m.classList.toggle('on',online);
+  if(usaGeo()){try{const j=await tfetch(GA+'routing?waypoints=-34.60000,-58.38000|-34.61000,-58.39000&mode=drive&'+gk(),8000);online=!!(j.features&&j.features.length)}catch(e){online=false}}
+  else{try{const j=await tfetch(OSRM+'/route/v1/driving/-58.38,-34.60;-58.39,-34.61?overview=false',6000);online=j.code==='Ok'}catch(e){online=false}}
+  const m=$('#mode');m.textContent=online?(usaGeo()?'Calles reales: Geoapify':'Calles reales: OSRM + OpenStreetMap (demo)'):'Modo estimado: línea recta × 1,3';m.classList.toggle('on',online);
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Caché de distancias y recorridos: evita volver a pagar consultas iguales.
+const CK='rutavia:cache-mapa';let MC;try{MC=JSON.parse(localStorage.getItem(CK))||{}}catch(e){MC={}}
+if(!MC.d||typeof MC.d!=='object')MC.d={};if(!MC.r||typeof MC.r!=='object')MC.r={};if(!MC.g||typeof MC.g!=='object')MC.g={};
+let mcT=null;function mcSave(){clearTimeout(mcT);mcT=setTimeout(()=>{const trim=(o,n)=>{const k=Object.keys(o);if(k.length>n)for(const x of k.slice(0,k.length-n))delete o[x]};trim(MC.d,20000);trim(MC.r,150);trim(MC.g,400);try{localStorage.setItem(CK,JSON.stringify(MC))}catch(e){MC={d:{},r:{},g:{}}}},800)}
+const pk=p=>(+p.lat).toFixed(5)+','+(+p.lng).toFixed(5);
 async function osrmTable(pts){
+  if(usaGeo()){
+    const N=pts.length,K=pts.map(pk),d=[];let miss=new Set();
+    for(let i=0;i<N;i++){d.push([]);for(let j=0;j<N;j++){const v=i===j?0:MC.d[PROV+'|'+K[i]+'>'+K[j]];d[i].push(v);if(v==null){miss.add(i);miss.add(j)}}}
+    if(miss.size){
+      const M=[...miss],loc=i=>({location:[+(+pts[i].lng).toFixed(5),+(+pts[i].lat).toFixed(5)]});
+      const pedir=async(src,tgt)=>{for(let a=0;a<src.length;a+=Math.max(1,Math.floor(1000/tgt.length))){const S=src.slice(a,a+Math.max(1,Math.floor(1000/tgt.length)));
+        const j=await tfetch(GA+'routematrix?'+gk(),20000,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'drive',sources:S.map(loc),targets:tgt.map(loc)})});
+        j.sources_to_targets.forEach((row,ii)=>row.forEach((c,jj)=>{const i=S[ii],k=tgt[jj];if(c&&c.distance!=null&&i!==k)MC.d[PROV+'|'+K[i]+'>'+K[k]]=c.distance/1000}));await sleep(250)}};
+      const all=pts.map((_,i)=>i);await pedir(M,all);const rest=all.filter(i=>!miss.has(i));if(rest.length)await pedir(rest,M);mcSave();
+      for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(i!==j){const v=MC.d[PROV+'|'+K[i]+'>'+K[j]];d[i][j]=v==null?hav(pts[i],pts[j])*1.3:v}
+    }
+    return {code:'Ok',distances:d.map(r=>r.map(x=>x*1000))};
+  }
   const q=pts.map(p=>p.lng.toFixed(5)+','+p.lat.toFixed(5)).join(';');
   const j=await tfetch(OSRM+'/table/v1/driving/'+q+'?annotations=distance,duration',15000);
   if(j.code!=='Ok')throw new Error(j.code);return j;
 }
 async function osrmRoute(pts){
-  const q=pts.map(p=>p.lng.toFixed(5)+','+p.lat.toFixed(5)).join(';');
-  const j=await tfetch(OSRM+'/route/v1/driving/'+q+'?overview=full&geometries=geojson',15000);
-  if(j.code!=='Ok')throw new Error(j.code);return j.routes[0];
+  const key=PROV+'|'+pts.map(pk).join(';');if(MC.r[key])return {geometry:{coordinates:MC.r[key]}};
+  let coords;
+  if(usaGeo()){const j=await tfetch(GA+'routing?waypoints='+pts.map(pk).join('|')+'&mode=drive&'+gk(),20000);const g=j.features&&j.features[0]&&j.features[0].geometry;if(!g)throw new Error('sin ruta');
+    coords=(g.type==='MultiLineString'?[].concat(...g.coordinates):g.coordinates)}
+  else{const q=pts.map(p=>p.lng.toFixed(5)+','+p.lat.toFixed(5)).join(';');const j=await tfetch(OSRM+'/route/v1/driving/'+q+'?overview=full&geometries=geojson',15000);if(j.code!=='Ok')throw new Error(j.code);coords=j.routes[0].geometry.coordinates}
+  const step=Math.max(1,Math.ceil(coords.length/1500));coords=coords.filter((c,i)=>i%step===0||i===coords.length-1).map(c=>[+c[0].toFixed(5),+c[1].toFixed(5)]);
+  MC.r[key]=coords;mcSave();return {geometry:{coordinates:coords}};
 }
+// Geocodificación: devuelve resultados con la forma de Nominatim (lat, lon, display_name, address{...}).
+function gaANom(r){return {lat:r.lat,lon:r.lon,display_name:r.formatted||'',address:{suburb:r.suburb,city_district:r.district,neighbourhood:r.neighbourhood,quarter:r.quarter,city:r.city,town:r.town,village:r.village,municipality:r.municipality,county:r.county,state:r.state,state_district:r.state_district,postcode:r.postcode,house_number:r.housenumber,road:r.street}}}
+async function geoBuscar(q){
+  // q: {texto} o {street,city,state,postcode}
+  const key=PROV+'|'+JSON.stringify(q);if(MC.g[key])return MC.g[key];
+  let r;
+  if(usaGeo()){const p=new URLSearchParams({format:'json',lang:'es',limit:'5',filter:'countrycode:ar'});
+    if(q.texto)p.set('text',q.texto+', Argentina');else{for(const k of ['street','city','state','postcode'])if(q[k])p.set(k,q[k]);p.set('country','Argentina')}
+    const j=await tfetch(GA+'geocode/search?'+p+'&'+gk(),9000);r=(j.results||[]).map(gaANom)}
+  else{const base='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=ar&accept-language=es';
+    r=await tfetch(q.texto?base+'&q='+encodeURIComponent(q.texto):base+'&street='+encodeURIComponent(q.street||'')+'&city='+encodeURIComponent(q.city||'')+(q.state?'&state='+encodeURIComponent(q.state):''),9000)}
+  MC.g[key]=r;mcSave();return r;
+}
+const geoPausa=()=>usaGeo()?250:1100;
 
 /* ---------- Mapas ---------- */
 const hasL=typeof L!=='undefined';
 let map,cmap,layer,clayer,tilesOk=false,lastPts=null;
+const TL=new Map();
 function baseTiles(m){
-  const t=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);
+  if(TL.has(m))m.removeLayer(TL.get(m));
+  const t=usaGeo()?L.tileLayer('https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}'+(L.Browser.retina?'@2x':'')+'.png?'+gk(),{maxZoom:20,attribution:'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>'}).addTo(m)
+    :L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(m);TL.set(m,t);
   t.on('tileload',()=>{tilesOk=true;$('#mapnote').hidden=true});
   t.on('tileerror',()=>{if(!tilesOk){const n=$('#mapnote');n.hidden=false;n.textContent='El mapa de calles no carga en esta vista. Abrí el archivo en el navegador para verlo; las rutas y cálculos funcionan igual.'}});
 }
@@ -832,13 +900,12 @@ function geoTag(c){if(c.sinUbicar)return '<span class="tag late">sin ubicar</spa
 // Busca el domicilio con localidad, provincia y CP, elige el resultado que mejor coincide y valida cada dato contra el mapa.
 async function geoCli(c){
   const st=c.prov==='CABA'?'Ciudad Autónoma de Buenos Aires':c.prov;
-  const base='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=ar&accept-language=es';
   const qs=[];
-  if(c.dir&&(c.loc||c.prov))qs.push(base+'&street='+encodeURIComponent(c.dir)+'&city='+encodeURIComponent(c.prov==='CABA'?'Buenos Aires':(c.loc||''))+(st?'&state='+encodeURIComponent(st):''));
-  qs.push(base+'&q='+encodeURIComponent([c.dir,c.loc,st,cp4(c.cp)].filter(Boolean).join(', ')));
-  if(c.prov==='CABA'&&c.loc)qs.push(base+'&q='+encodeURIComponent([c.dir,c.loc,'Buenos Aires'].filter(Boolean).join(', ')));
+  if(c.dir&&(c.loc||c.prov))qs.push(usaGeo()?{street:c.dir,city:c.prov==='CABA'?'Ciudad Autónoma de Buenos Aires':(c.loc||''),state:st,postcode:cp4(c.cp)}:{street:c.dir,city:c.prov==='CABA'?'Buenos Aires':(c.loc||''),state:st});
+  qs.push({texto:[c.dir,c.loc,st,cp4(c.cp)].filter(Boolean).join(', ')});
+  if(c.prov==='CABA'&&c.loc)qs.push({texto:[c.dir,c.loc,'Buenos Aires'].filter(Boolean).join(', ')});
   let best=null;
-  let fallo=0;for(const u of qs){let r=[];try{r=await tfetch(u,9000)}catch(e){fallo++;continue}for(const x of r){const v=validarGeo(c,x);if(!best||v.score>best.v.score)best={x,v}}if(best&&best.v.score>=3)break;await sleep(1000)}
+  let fallo=0;for(const u of qs){let r=[];try{r=await geoBuscar(u)}catch(e){fallo++;continue}for(const x of r){const v=validarGeo(c,x);if(!best||v.score>best.v.score)best={x,v}}if(best&&best.v.score>=3)break;await sleep(geoPausa())}
   if(!best&&fallo===qs.length)throw new Error('sin servicio');
   if(!best){c.geo='nf';c.geoMsg='No se encontró el domicilio. Revisá calle y número, o marcalo en el mapa.';return c}
   const {x,v}=best;c.lat=+(+x.lat).toFixed(6);c.lng=+(+x.lon).toFixed(6);delete c.sinUbicar;
@@ -892,7 +959,7 @@ function drawDepos(focus){if(!dmap)return;dlayer.clearLayers();drawZonas(dlayer)
 async function geocode(o,stat){
   if(!o.dir){toast('Cargá la dirección primero');return false}
   stat.textContent='Buscando “'+o.dir+'”…';
-  try{const r=await tfetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&q='+encodeURIComponent(o.dir),9000);
+  try{const r=await geoBuscar({texto:o.dir});
     if(!r.length){stat.textContent='No se encontró la dirección. Probá agregar localidad o marcala en el mapa.';return false}
     o.lat=+(+r[0].lat).toFixed(6);o.lng=+(+r[0].lon).toFixed(6);delete o.sinUbicar;save();stat.textContent='Ubicado: '+r[0].display_name;return true
   }catch(err){stat.textContent='El buscador de direcciones no está disponible en esta vista. Marcá el punto en el mapa o cargá latitud y longitud.';return false}
@@ -937,7 +1004,7 @@ $('#ptable').addEventListener('click',e=>{
 $('#pfecha').onchange=()=>{openPed=null;renderPed()};
 $('#pnew').onclick=()=>{if(!S.cli.length){toast('Primero cargá un cliente');return}const f=$('#pfecha').value||S.cfg.fecha;const mx=S.ped.reduce((a,p)=>Math.max(a,+String(p.id).replace(/\D/g,'')||0),1000);
   S.ped.push({id:'P-'+(mx+1),cliId:S.cli[0].id,fecha:f,lineas:[{artId:S.art[0]?.id,cant:1}],estado:'pendiente'});openPed=S.ped.length-1;save();renderPed();renderPinfo()};
-$('#vnew').onclick=()=>{S.veh.push({id:uid('V'),patente:'AA 000 AA',tipoId:(S.tipos[0]||{}).id,frio:false,depoId:'',activo:true,chofer:'',tel:''});save();renderVeh();renderChips()};
+$('#vnew').onclick=()=>{if(window.__nube&&!window.__nube.puedeVeh(S.veh.length+1))return;S.veh.push({id:uid('V'),patente:'AA 000 AA',tipoId:(S.tipos[0]||{}).id,frio:false,depoId:'',activo:true,chofer:'',tel:''});save();renderVeh();renderChips()};
 $('#anew').onclick=()=>{S.art.push({id:uid('A'),sku:'',nombre:'Artículo nuevo',bultoId:S.bul[0]?.id,uxb:1,kgU:1,frio:false});save();renderArt()};
 $('#bnew').onclick=()=>{S.bul.push({id:uid('B'),nombre:'Bulto nuevo',taraKg:0,m3:0.02});save();renderBul()};
 
@@ -1170,6 +1237,7 @@ function analizarPed(out){
 }
 function aplicar(res){
   const spec=IMP[res.m];
+  if(res.m==='veh'&&window.__nube&&!window.__nube.puedeVeh(S.veh.length+res.nuevos))return;
   if(spec.lineas){let mx=S.ped.reduce((a,p)=>Math.max(a,+String(p.id).replace(/\D/g,'')||0),1000);
     for(const {g,dest} of res.items){if(dest){dest.cliId=g.cliId;dest.fecha=g.fecha;dest.lineas=g.lineas}else S.ped.push({id:g.id||'P-'+(++mx),cliId:g.cliId,fecha:g.fecha,lineas:g.lineas,estado:'pendiente'})}}
   else for(const it of res.items){if(res.m==='cli'){if(it.o.prov!=null)it.o.prov=normProv(it.o.prov);if(it.o.cp!=null)it.o.cp=String(it.o.cp).trim();if(it.dest&&['dir','loc','prov','cp'].some(k=>it.o[k]!=null&&it.o[k]!==it.dest[k]))delete it.dest.geo;if(it.o.lat!=null&&it.o.lng!=null)it.o.geo='manual'}if(it.dest){if((res.m==='cli'||res.m==='dep')&&(it.o.lat!=null||it.o.lng!=null))delete it.dest.sinUbicar;Object.assign(it.dest,it.o)}else{const n=Object.assign(spec.nuevo(),it.o);if((res.m==='cli'||res.m==='dep')&&(n.lat==null||n.lng==null)){n.sinUbicar=true;n.lat=+depoSel().lat;n.lng=+depoSel().lng}spec.list().push(n)}}
@@ -1210,15 +1278,15 @@ async function geoPendientes(m){
   if(!online){stat.textContent=falt.length+' sin coordenadas quedaron en el depósito: ubicalos con “Marcar” o cargá latitud y longitud.';return}
   geoBusy=true;let ok=0;
   for(let i=0;i<falt.length;i++){const c=falt[i];stat.textContent='Ubicando direcciones '+(i+1)+' de '+falt.length+'…';
-    try{if(isC){await geoCli(c);if(!c.sinUbicar)ok++}else{const r=await tfetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ar&q='+encodeURIComponent(c.dir),9000);if(r.length){c.lat=+(+r[0].lat).toFixed(6);c.lng=+(+r[0].lon).toFixed(6);delete c.sinUbicar;ok++}}}catch(err){}
-    await sleep(1100)}
+    try{if(isC){await geoCli(c);if(!c.sinUbicar)ok++}else{const r=await geoBuscar({texto:c.dir});if(r.length){c.lat=+(+r[0].lat).toFixed(6);c.lng=+(+r[0].lon).toFixed(6);delete c.sinUbicar;ok++}}}catch(err){}
+    await sleep(geoPausa())}
   geoBusy=false;save();redraw();
   const rv=isC?falt.filter(c=>c.geo==='revisar').length:0;
   stat.textContent='Ubicados '+ok+' de '+falt.length+'.'+(rv?' '+rv+' quedaron en “revisar”: mirá el detalle en el mapa.':'')+(ok<falt.length?' Los que faltan están marcados “sin ubicar”: usá “Marcar”.':'');
 }
 
 /* ---------- Navegación ---------- */
-function show(v){
+function show(v){if(window.__nube)window.__nube.vista(v);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('act',s.id==='v-'+v));
   if(v==='plan'&&map)setTimeout(()=>{map.invalidateSize();if(lastPts&&lastPts.length>1)map.fitBounds(lastPts,{padding:[30,30],maxZoom:14})},30);
@@ -1233,7 +1301,12 @@ function boot(){
   renderChips();renderPinfo();renderInc();renderTables();renderRes();drawPlan();drawClientes();
 }
 initMaps();boot();
-checkOnline().then(armar);
+window.__app={get S(){return S},set S(v){S=v},demo,validar,boot,save,toast,h,today,
+  setKey(k){KEY=k},keyDemo:KEY0,
+  async setProv(p){if(p==='geoapify'&&!GKEY)p='osm';if(p===PROV)return;PROV=p;for(const m of [map,cmap,dmap])if(m)baseTiles(m);tilesOk=false;await checkOnline()},
+  armar,checkOnline};
+document.dispatchEvent(new Event('rutavia:lista'));
+(window.__nubeLista||Promise.resolve()).then(()=>checkOnline()).then(armar);
 }
 </script>
 
