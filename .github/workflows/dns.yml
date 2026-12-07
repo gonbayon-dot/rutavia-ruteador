@@ -7,7 +7,7 @@ jobs:
     steps:
       - name: DNS y web de rutavia.com.ar
         run: |
-          echo "== NS en .ar"; dig NS rutavia.com.ar @a.dns.ar +norecurse | grep -E "NS|status" || true
+          echo "== NS en .ar"; S=$(dig +short NS com.ar | head -1); echo "srv $S"; dig NS rutavia.com.ar @$S +norecurse | grep -E "NS|status" || true
           echo "== NS"; dig +short NS rutavia.com.ar
           echo "== A"; dig +short A rutavia.com.ar
           echo "== www"; dig +short CNAME www.rutavia.com.ar
