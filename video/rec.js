@@ -25,7 +25,7 @@ await p.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{
   addEventListener('mousemove',e=>{cu.style.left=e.clientX+'px';cu.style.top=e.clientY+'px'},true);
   addEventListener('mousedown',()=>cu.classList.add('dn'),true);addEventListener('mouseup',()=>cu.classList.remove('dn'),true);
 })});
-await p.goto('file://'+path.join(ROOT,'index.html'));
+await p.goto('file://'+path.join(ROOT,'index.html')+'?demo');
 await p.waitForFunction(()=>/Listo/.test(document.getElementById('status').textContent),null,{timeout:90000}).catch(()=>console.log('no Listo'));
 console.log('modo:',await p.textContent('#mode'));
 await p.waitForTimeout(1500);
