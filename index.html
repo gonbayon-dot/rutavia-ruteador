@@ -153,6 +153,79 @@ dialog.dlg::backdrop{background:rgba(8,16,28,.55)}
 .planes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
 .planes .box{margin:0;display:flex;flex-direction:column;gap:6px}.planes b.pr{font:800 22px/1 Montserrat,sans-serif}
 .muted{color:var(--mut);font-size:14px}
+/* ---------- Acceso a la plataforma ---------- */
+.portal{position:fixed;inset:0;z-index:4000;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr);background:#f4f7fa;color:#0e1b2e;overflow:auto;color-scheme:light}
+.pt-hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#0b1626 0%,#0e1b2e 45%,#13253d 100%);color:#e8eef5;padding:40px clamp(24px,5vw,72px);display:flex;flex-direction:column;gap:26px;min-height:100%}
+.pt-net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pt-hero>*:not(.pt-net){position:relative}
+.pt-brand{display:flex;align-items:center;gap:12px}.pt-brand b{font:800 26px/1 Montserrat,sans-serif;letter-spacing:.05em}
+.pt-brand span{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9fb0c4;border-left:1px solid #2b4566;padding-left:12px}
+.pt-kick{margin:auto 0 0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#22c7f0;font-weight:700}
+.pt-hero h1{font:800 clamp(30px,3.3vw,46px)/1.1 Montserrat,sans-serif;letter-spacing:-.01em;margin:-12px 0 0;max-width:17ch}
+.pt-hero h1 em{font-style:normal;background:linear-gradient(90deg,#22c7f0,#2bc48a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pt-hero .lead2{font-size:17px;color:#b9c7d6;max-width:48ch;margin:0}
+.pt-feat{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;max-width:660px}
+.pt-feat li{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#a9b8c9;line-height:1.45}
+.pt-feat li b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
+.pt-ic{flex:none;width:38px;height:38px;border-radius:10px;background:rgba(34,199,240,.1);border:1px solid rgba(34,199,240,.32);display:grid;place-items:center}
+.pt-foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:#7f93ab;border-top:1px solid #22344d;padding-top:16px}
+.pt-side{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px clamp(20px,4vw,56px)}
+.pt-card{width:100%;max-width:420px;background:#fff;border:1px solid #dde3ea;border-radius:16px;box-shadow:0 24px 60px -24px rgba(14,27,46,.35);padding:32px 32px 26px}
+.pt-card h2{font:800 24px/1.2 Montserrat,sans-serif;margin:0 0 4px;color:#0e1b2e}
+.pt-card .sub{color:#4d5d72;font-size:14px;margin:0 0 20px}
+.pt-card form{display:grid;gap:14px}
+.pt-card label{display:block;color:#0e1b2e;font-size:13px;font-weight:600}
+.pt-card input{display:block;width:100%;background:#fff;border:1px solid #c9d3de;color:#0e1b2e;height:44px;padding:0 12px;border-radius:9px;font-size:15px;margin-top:5px}
+.pt-card input:focus{border-color:#0a7fa0;outline:3px solid rgba(34,199,240,.3);outline-offset:0}
+.pt-btn{height:46px;border-radius:9px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid transparent;width:100%;font-family:inherit}
+.pt-btn.pri{background:#0e1b2e;color:#fff}.pt-btn.pri:hover{background:#1a3352}
+.pt-btn.sec{background:#fff;border-color:#c9d3de;color:#0e1b2e}.pt-btn.sec:hover{border-color:#0a7fa0;color:#0a7fa0}
+.pt-btn:disabled{opacity:.6;cursor:wait}
+.pt-row{display:flex;justify-content:flex-end;margin-top:-6px}
+.pt-link{background:none;border:0;padding:0;color:#0a7fa0;font-weight:600;cursor:pointer;font-size:13px;font-family:inherit}
+.pt-or{display:flex;align-items:center;gap:12px;color:#7d8a99;font-size:12px;margin:20px 0 14px;text-transform:uppercase;letter-spacing:.1em}.pt-or::before,.pt-or::after{content:"";flex:1;border-top:1px solid #dde3ea}
+.pt-demo{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:12px;padding:12px 14px;border:1px dashed #8fd3e6;background:#f0fafd;border-radius:10px;cursor:pointer;text-align:left;color:#0e1b2e;font:inherit;font-size:14px}
+.pt-demo:hover{border-style:solid;border-color:#0a7fa0}.pt-demo b{display:block}.pt-demo small{color:#4d5d72;font-size:13px}
+.pt-err{color:#b3261e;font-size:13px;min-height:1.1em;margin:-4px 0 0}
+.pt-sec{display:flex;align-items:center;justify-content:center;gap:6px;color:#7d8a99;font-size:12px;margin:18px 0 0}
+.pt-legal{margin-top:18px;font-size:12px;color:#7d8a99;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}.pt-legal a{color:#4d5d72}
+.pt-wait{text-align:center;color:#4d5d72;padding:34px 0}
+.brand.home{cursor:pointer}
+@media(max-width:900px){.portal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start}.portal{display:block}.pt-hero{display:block;min-height:0!important}.pt-hero>*:not(.pt-net){margin:0 0 14px}.pt-hero{padding:26px 20px;gap:16px;min-height:0}.pt-kick{margin-top:6px}.pt-feat{grid-template-columns:minmax(0,1fr)}.pt-feat li:nth-child(n+3),.pt-foot,.pt-brand span,.pt-hero .lead2{display:none}.pt-hero h1{font-size:26px;margin:0}.pt-side{padding:22px 16px 40px;justify-content:flex-start}.pt-card{padding:24px 20px}}
+/* ---------- Tableros ---------- */
+.db{max-width:1440px}
+.dbhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.dbhead h2{margin-bottom:4px}
+.dbfil{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.dbfil label{font-size:12px}.dbfil select{min-width:11em}
+.dbhero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1px;background:#22344d;border-radius:14px;overflow:hidden;margin-bottom:14px}
+.dbhero>div{background:linear-gradient(135deg,#0e1b2e,#13253d);color:#e8eef5;padding:20px 24px}
+.dbhero small{display:block;color:#9fb0c4;font-size:13px;font-weight:500}
+.dbhero b{display:block;font:800 clamp(30px,4vw,46px)/1.1 Montserrat,sans-serif;color:#2bc48a;margin:6px 0;font-variant-numeric:tabular-nums}
+.dbhero .proj b{font-size:clamp(22px,2.6vw,30px);color:#fff}
+.dbhero span{color:#cfe3f2;font-size:14px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
+.kgrid.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.kgrid.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.kc small{display:block;color:var(--mut);font-size:13px}.kc b{display:block;font:800 24px/1.15 Montserrat,sans-serif;margin:4px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums}.kc span{font-size:12px;color:var(--mut)}
+.kc.g{border-top:3px solid var(--green)}.kc.g b{color:var(--greenT)}.kc.c{border-top:3px solid var(--cyan)}.kc.a{border-top:3px solid var(--amber)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);margin-bottom:14px}.g2 .card{margin:0}
+.card h3{margin:0 0 4px;font-size:16px}.card .cs{color:var(--mut);font-size:13px;margin:0 0 10px}
+.stk{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--line);margin:8px 0 12px}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:middle}
+.ft{font-size:14px}.ft td{padding:6px 4px;border-bottom:1px solid var(--line)}.ft td.r,.ft th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ft tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}.ft tr.sep td{padding-top:14px}
+.hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px}
+.hb i{display:block;height:12px;border-radius:6px}.hb .tr{background:var(--panel);border-radius:6px}.hb b{font-variant-numeric:tabular-nums;text-align:right}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:11px Inter,sans-serif;fill:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:6px}
+.dbnote{font-size:13px;color:var(--mut);max-width:120ch}
+.dbej{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:color-mix(in srgb,var(--amber) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);border-radius:10px;padding:9px 14px;margin-bottom:14px;font-size:14px}
+.rt td,.rt th{white-space:nowrap;font-variant-numeric:tabular-nums}.rt td.r,.rt th.r{text-align:right}
+.est{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+@media(max-width:900px){.dbhero,.g2{grid-template-columns:minmax(0,1fr)}.hb{grid-template-columns:minmax(0,8em) minmax(0,1fr) auto}}
 /* Leaflet (estilos mínimos, en línea) */
 .leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
 .leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent;font-family:Inter,sans-serif;touch-action:none}
@@ -194,15 +267,37 @@ dialog.dlg::backdrop{background:rgba(8,16,28,.55)}
 @media(max-width:480px){.tm{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis b{font-size:18px}}
 </style>
 
+<div class="portal" id="portal" role="dialog" aria-modal="true" aria-labelledby="ptT">
+  <section class="pt-hero">
+    <svg class="pt-net" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ptg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22c7f0"/><stop offset="1" stop-color="#2bc48a"/></linearGradient><pattern id="ptgr" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#1d3350" stroke-width="1"/></pattern></defs><rect width="800" height="900" fill="url(#ptgr)" opacity=".55"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M520 120 L600 210 L560 330 L680 420 L640 560 L760 640" stroke="url(#ptg)" stroke-width="2.5" opacity=".55"/><path d="M430 260 L560 330 L520 470 L640 560 L590 720 L700 820" stroke="#22c7f0" stroke-width="1.6" opacity=".35" stroke-dasharray="6 7"/><path d="M700 160 L680 300 L760 380 L680 420" stroke="#2bc48a" stroke-width="1.6" opacity=".35"/><path d="M380 620 L520 470 L470 380 L600 210" stroke="#22c7f0" stroke-width="1.2" opacity=".22"/></g><g fill="#0e1b2e" stroke-width="2"><circle cx="520" cy="120" r="5" stroke="#22c7f0"/><circle cx="600" cy="210" r="5" stroke="#22c7f0"/><circle cx="560" cy="330" r="7" stroke="#2bc48a" fill="#2bc48a"/><circle cx="680" cy="420" r="5" stroke="#22c7f0"/><circle cx="640" cy="560" r="5" stroke="#2bc48a"/><circle cx="760" cy="640" r="5" stroke="#22c7f0"/><circle cx="520" cy="470" r="5" stroke="#22c7f0"/><circle cx="430" cy="260" r="4" stroke="#22c7f0"/><circle cx="590" cy="720" r="4" stroke="#2bc48a"/><circle cx="700" cy="160" r="4" stroke="#2bc48a"/><circle cx="760" cy="380" r="4" stroke="#22c7f0"/><circle cx="470" cy="380" r="4" stroke="#22c7f0"/><circle cx="380" cy="620" r="4" stroke="#22c7f0"/></g></svg>
+    <div class="pt-brand"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25 L13 15 L19 20 L27 7" fill="none" stroke="url(#ptg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 6 L27 7 L26 13" fill="none" stroke="#2bc48a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="25" r="3" fill="#22c7f0"/><circle cx="13" cy="15" r="3" fill="#22c7f0"/><circle cx="19" cy="20" r="3" fill="#2bc48a"/></svg><b>RUTAVIA</b><span>Plataforma de ruteo</span></div>
+    <p class="pt-kick">Logística de distribución · Última milla</p>
+    <h1>Planificá, ejecutá y medí cada entrega <em>desde un solo lugar</em>.</h1>
+    <p class="lead2">Ruteo inteligente para empresas de transporte y distribución. Menos kilómetros, más entregas y el ahorro siempre a la vista.</p>
+    <ul class="pt-feat">
+      <li><span class="pt-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c7f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><span><b>Ruteo con reglas reales</b>Capacidad, frío, ventanas horarias, zonas restringidas y desvíos.</span></li>
+      <li><span class="pt-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c7f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></span><span><b>Tablero de ahorros</b>Flete, combustible, tarifa y margen de cada ruta.</span></li>
+      <li><span class="pt-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c7f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span><b>Hojas de ruta digitales</b>Un PDF por chofer, listo para mandar por WhatsApp.</span></li>
+      <li><span class="pt-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c7f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b>Datos seguros en la nube</b>Cada empresa ve solo lo suyo, con acceso por usuario.</span></li>
+    </ul>
+    <div class="pt-foot"><span>Rutas inteligentes, control sin fronteras</span><span>© 2026 Rutavia</span></div>
+  </section>
+  <section class="pt-side">
+    <div class="pt-card" id="ptCard"><p class="pt-wait">Verificando tu sesión…</p></div>
+    <div class="pt-legal" id="ptLegal"></div>
+  </section>
+</div>
 <header class="top">
-  <div class="brand">
+  <div class="brand home" title="Inicio">
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22c7f0"/><stop offset="1" stop-color="#2bc48a"/></linearGradient></defs><path d="M5 25 L13 15 L19 20 L27 7" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 6 L27 7 L26 13" fill="none" stroke="#2bc48a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="25" r="3" fill="#22c7f0"/><circle cx="13" cy="15" r="3" fill="#22c7f0"/><circle cx="19" cy="20" r="3" fill="#2bc48a"/></svg>
     <b>RUTAVIA</b><span>Ruteador</span>
   </div>
   <span class="mode" id="mode">Comprobando servicios de mapa…</span>
   <div class="acct" id="acct" hidden><span class="sync" id="sync"></span><button class="pill" id="planPill" hidden></button><button class="topbtn" id="acctBtn">Ingresar</button></div>
   <nav role="tablist" id="tabs">
-    <button role="tab" data-v="plan" aria-selected="true">Armar viajes</button>
+    <button role="tab" data-v="tablero" aria-selected="true">Tablero de ahorros</button>
+    <button role="tab" data-v="kpi" aria-selected="false">Indicadores</button>
+    <button role="tab" data-v="plan" aria-selected="false">Armar viajes</button>
     <button role="tab" data-v="viajes" aria-selected="false">Viajes</button>
     <button role="tab" data-v="pedidos" aria-selected="false">Pedidos</button>
     <button role="tab" data-v="clientes" aria-selected="false">Clientes</button>
@@ -213,7 +308,17 @@ dialog.dlg::backdrop{background:rgba(8,16,28,.55)}
   </nav>
 </header>
 
-<section class="view plan act" id="v-plan">
+<section class="view act" id="v-tablero"><div class="wrap db">
+  <div class="dbhead"><div><h2>Tablero de ahorros</h2><p class="lead" style="margin:0">Cuánto ahorrás frente a hacer los mismos viajes en el orden de carga de los pedidos, sin optimizar, y en qué se va el gasto de flete.</p></div><div class="dbfil" data-fil></div></div>
+  <div id="dbA"></div>
+</div></section>
+
+<section class="view" id="v-kpi"><div class="wrap db">
+  <div class="dbhead"><div><h2>Indicadores de ruteo</h2><p class="lead" style="margin:0">Estado de los servicios, kilómetros, entregas y resultados de cada ruta.</p></div><div class="dbfil" data-fil="exp"></div></div>
+  <div id="dbK"></div>
+</div></section>
+
+<section class="view plan" id="v-plan">
   <div class="mapbox"><div id="map" aria-label="Mapa de rutas"></div><div class="mapnote" id="mapnote" hidden></div></div>
   <div class="side">
     <div class="box">
@@ -363,10 +468,10 @@ function demo(){
     {id:'GBO',nombre:'GBA Oeste',regla:'oeste',urbana:false,restringida:false,maxPbt:0,desde:'',hasta:'',trafico:1,},
     {id:'GBS',nombre:'GBA Sur',regla:'sur',urbana:false,restringida:false,maxPbt:0,desde:'',hasta:'',trafico:1.05,}];
   const tipos=[
-    {id:'T1',nombre:'Utilitario chico',capKg:650,capM3:3.2,pbt:1800,maxParadas:15,velUrbana:22,velRuta:38,minParada:5,minBulto:0.3,jornada:9,costoKm:450,costoFijo:45000,costoHora:9000},
-    {id:'T2',nombre:'Furgón',capKg:1500,capM3:10,pbt:3500,maxParadas:12,velUrbana:20,velRuta:35,minParada:6,minBulto:0.4,jornada:9,costoKm:650,costoFijo:70000,costoHora:9000},
-    {id:'T3',nombre:'Camión 3/4',capKg:4000,capM3:18,pbt:7000,maxParadas:10,velUrbana:17,velRuta:32,minParada:8,minBulto:0.4,jornada:10,costoKm:950,costoFijo:110000,costoHora:11000},
-    {id:'T4',nombre:'Chasis',capKg:8000,capM3:32,pbt:14000,maxParadas:8,velUrbana:15,velRuta:30,minParada:10,minBulto:0.5,jornada:10,costoKm:1300,costoFijo:160000,costoHora:12000}];
+    {id:'T1',nombre:'Utilitario chico',capKg:650,capM3:3.2,pbt:1800,maxParadas:15,velUrbana:22,velRuta:38,minParada:5,minBulto:0.3,jornada:9,consumo:11,costoKm:450,costoFijo:45000,costoHora:9000},
+    {id:'T2',nombre:'Furgón',capKg:1500,capM3:10,pbt:3500,maxParadas:12,velUrbana:20,velRuta:35,minParada:6,minBulto:0.4,jornada:9,consumo:14,costoKm:650,costoFijo:70000,costoHora:9000},
+    {id:'T3',nombre:'Camión 3/4',capKg:4000,capM3:18,pbt:7000,maxParadas:10,velUrbana:17,velRuta:32,minParada:8,minBulto:0.4,jornada:10,consumo:20,costoKm:950,costoFijo:110000,costoHora:11000},
+    {id:'T4',nombre:'Chasis',capKg:8000,capM3:32,pbt:14000,maxParadas:8,velUrbana:15,velRuta:30,minParada:10,minBulto:0.5,jornada:10,consumo:28,costoKm:1300,costoFijo:160000,costoHora:12000}];
   const veh=[
     {id:'V1',patente:'AG 214 KD',tipoId:'T1',frio:false,depoId:'D1',activo:true,chofer:'Martín Gómez',tel:'11 5555-0101'},
     {id:'V2',patente:'AF 803 LS',tipoId:'T2',frio:true,depoId:'D1',activo:true,chofer:'Laura Sosa',tel:'11 5555-0102'},
@@ -442,7 +547,42 @@ function demo(){
     P('P-1016','C16',[L_('A9',24),L_('A1',24)]),
     P('P-1017','C17',[L_('A2',24),L_('A5',12)]),
     P('P-1018','C18',[L_('A1',36),L_('A3',10)])];
-  return {v:2,cfg:{fecha:f,salida:'07:30',depoId:'D1',frioPct:15,pico:1.3,penTarde:2000},zonas,tipos,veh,depos,tarifas,cli,bul,art,ped,inc:[],viajes:[]};
+  const o={v:2,cfg:{fecha:f,salida:'07:30',depoId:'D1',frioPct:15,pico:1.3,penTarde:2000,precioLitro:1650},zonas,tipos,veh,depos,tarifas,cli,bul,art,ped,inc:[],viajes:[]};
+  o.viajes=histEjemplo(o);return o;
+}
+const addDays=(f,d)=>{const x=new Date(f+'T12:00:00');x.setDate(x.getDate()+d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const consumoDef=t=>(+t.capKg||0)<=800?11:(+t.capKg||0)<=2000?14:(+t.capKg||0)<=5000?20:28;
+/* Historial de ejemplo: 30 días de viajes cerrados para que los tableros muestren datos en la demo. */
+function histEjemplo(o){
+  let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  const zDe=(lat,lng)=>{for(const z of o.zonas)if(z.poly&&pip(lat,lng,z.poly))return z;const r=lat>-34.585?'norte':lng<-58.5?'oeste':'sur';return o.zonas.find(z=>z.regla===r)||o.zonas[o.zonas.length-1]};
+  const d0=o.depos[0];if(!d0||!o.cli.length)return [];
+  const kmDe=r=>{let k=0,c=d0;for(const p of r){k+=hav(c,p)*1.3;c=p}return k+hav(c,d0)*1.3};
+  const nn=pts=>{const rest=pts.slice(),r=[];let cur=d0;while(rest.length){let bi=0,bd=1e9;rest.forEach((p,i)=>{const d=hav(cur,p);if(d<bd){bd=d;bi=i}});cur=rest.splice(bi,1)[0];r.push(cur)}
+    let imp=true;while(imp){imp=false;for(let i=0;i<r.length-1;i++)for(let j=i+1;j<r.length;j++){const t=r.slice(0,i).concat(r.slice(i,j+1).reverse(),r.slice(j+1));if(kmDe(t)<kmDe(r)-0.01){r.splice(0,r.length,...t);imp=true}}}return r};
+  const out=[],hoy=o.cfg.fecha||today();let n=0;
+  for(let back=30;back>=1;back--){
+    const f=addDays(hoy,-back),dw=new Date(f+'T12:00:00').getDay();if(dw===0)continue;
+    const vs=o.veh.filter(v=>v.activo).slice(0,dw===6?2:3+(rnd()<.35?1:0));
+    const pool=o.cli.slice().sort(()=>rnd()-.5);
+    for(const v of vs){const t=o.tipos.find(x=>x.id===v.tipoId)||o.tipos[0];
+      const k=Math.min(+t.maxParadas||8,4+Math.floor(rnd()*4));const cs=pool.splice(0,k);if(cs.length<2)break;
+      const opt=nn(cs),kmO=kmDe(opt),kmB=Math.max(kmDe(cs),kmO*1.04);
+      const vel=((+t.velUrbana||20)+(+t.velRuta||35))/2,fac=1.15;let tc=toMin('07:30'),prev=d0;const stops=[];
+      for(const c of opt){const kg=Math.round((+t.capKg||1000)*(0.07+rnd()*0.07)),b=Math.max(2,Math.round(kg/(9+rnd()*6)));
+        tc+=hav(prev,c)*1.3/vel*60*fac;const arr=tc,w0=toMin(c.desde||'00:00'),w1=toMin(c.hasta||'23:59'),tarde=rnd()<.93?0:Math.round(5+rnd()*35);
+        tc=Math.max(arr,w0)+(+t.minParada||5)+(+c.descarga||10)+b*(+t.minBulto||.4);prev=c;
+        const z=zDe(c.lat,c.lng),tf=o.tarifas.find(r=>r.zonaId===z.id&&r.tipoId===t.id)||{};
+        const tar=Math.max(+tf.minimo||0,(+tf.fijo||0)+b*(+tf.porBulto||0)+kg*(+tf.porKg||0));
+        const r=rnd(),est=r<.91?'Entregado':r<.95?'No entregado':'Reprogramado';
+        stops.push({pedId:'H-'+(++n),cli:c.nombre,dir:[c.dir,c.loc].filter(Boolean).join(', '),lat:c.lat,lng:c.lng,arr,tarde,bultos:b,kg,m3:+(b*.03).toFixed(2),frio:false,desde:c.desde,hasta:c.hasta,det:'',zona:z.nombre,tarifa:tar,estado:est})}
+      tc+=hav(prev,d0)*1.3/vel*60*fac;
+      const min=tc-toMin('07:30'),minB=min+(kmB-kmO)/vel*60*fac,cost=(km,mm)=>(+t.costoFijo||0)+km*(+t.costoKm||0)+mm/60*(+t.costoHora||0);
+      out.push({id:'H-'+String(out.length+1).padStart(4,'0'),fecha:f,salida:'07:30',vehId:v.id,patente:v.patente,tipo:t.nombre,chofer:v.chofer||'',tel:v.tel||'',depo:d0.nombre,color:COLORS[o.veh.indexOf(v)%COLORS.length],stops,
+        km:kmO,min,fin:tc,costo:cost(kmO,min),ingreso:stops.reduce((a,s)=>a+s.tarifa,0),kg:stops.reduce((a,s)=>a+s.kg,0),m3:stops.reduce((a,s)=>a+s.m3,0),real:false,geom:null,
+        line:[[d0.lat,d0.lng]].concat(opt.map(c=>[c.lat,c.lng]),[[d0.lat,d0.lng]]),estado:'Entregado',kmBase:kmB,minBase:minB,costoBase:cost(kmB,minB),litros:kmO*(+t.consumo||consumoDef(t))/100,ejemplo:true})}
+  }
+  return out;
 }
 
 let S;
@@ -471,6 +611,9 @@ function validar(o){
   for(const v of o.viajes){if(!Array.isArray(v.stops))v.stops=[];if(!Array.isArray(v.line))v.line=[];if(v.geom!=null&&!Array.isArray(v.geom))v.geom=null}
   for(const z of o.zonas){if(z.poly!=null&&!(Array.isArray(z.poly)&&z.poly.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite))))delete z.poly}
   for(const ic of o.inc){ic.lat=num(ic.lat);ic.lng=num(ic.lng);ic.radio=Math.max(100,num(ic.radio)||600)}
+  for(const t of o.tipos)if(!(Number.isFinite(+t.consumo)&&+t.consumo>0))t.consumo=consumoDef(t);
+  if(!(Number.isFinite(+o.cfg.precioLitro)&&+o.cfg.precioLitro>0))o.cfg.precioLitro=1650;
+  for(const v of o.viajes)for(const st of v.stops)if(!st||typeof st!=='object'){v.stops=v.stops.filter(x=>x&&typeof x==='object');break}
   o.cfg.fecha=/^\d{4}-\d{2}-\d{2}$/.test(o.cfg.fecha)?o.cfg.fecha:today();o.cfg.salida=/^\d{1,2}:\d{2}$/.test(o.cfg.salida)?o.cfg.salida:'07:30';
   return o;
 }
@@ -810,11 +953,12 @@ function renderRes(){
 $('#res').addEventListener('click',async e=>{const k=e.target.dataset.copy;if(k==null)return;try{await navigator.clipboard.writeText(hoja(plan.trips[+k]));toast('Hoja de ruta copiada')}catch(err){toast('No se pudo copiar')}});
 $('#go').onclick=armar;
 $('#save').onclick=()=>{
-  if(!plan)return;let n=S.viajes.length;lastConf=[];
+  if(!plan)return;let n=S.viajes.filter(v=>/^V-/.test(v.id)).length;while(S.viajes.some(v=>v.id==='V-'+String(n+1001).slice(-4)))n++;lastConf=[];
   for(const tr of plan.trips){
     const id='V-'+String(++n+1000).slice(-4);
-    const stops=tr.route.map((i,m)=>{const l=tr.s.legs[m],c=nodes[i].c;return {pedId:nodes[i].p.id,cli:c.cli.nombre,dir:dirCompleta(c.cli),lat:nodes[i].lat,lng:nodes[i].lng,arr:l.arr,tarde:l.tarde,bultos:c.bultos,kg:c.kg,m3:c.m3,frio:c.frio,desde:c.cli.desde,hasta:c.cli.hasta,det:nodes[i].p.lineas.map(x=>x.cant+' '+((byId(S.art,x.artId)||{}).nombre||'')).join(', ')}});
-    S.viajes.push({id,fecha:plan.fecha,salida:S.cfg.salida,vehId:tr.v.id,patente:tr.v.patente,tipo:tr.v.tipo,chofer:tr.v.chofer||'',tel:tr.v.tel||'',depo:depoSel().nombre,color:tr.color,stops,km:tr.s.km,min:tr.s.min,fin:tr.s.fin,costo:tr.s.cost,ingreso:tr.ingreso,kg:tr.kg,m3:tr.m3,real:plan.real,geom:tr.geom,line:[[depoSel().lat,depoSel().lng]].concat(...tr.s.legs.map(l=>l.via.map(v=>[v.lat,v.lng]).concat([[nodes[l.idx].lat,nodes[l.idx].lng]]))),estado:'Planificado'});
+    const sb0=sim(tr.route.slice().sort((a,b)=>a-b),tr.v,true);
+    const stops=tr.route.map((i,m)=>{const l=tr.s.legs[m],c=nodes[i].c;return {zona:c.zona?c.zona.nombre:'',tarifa:tarifaPara(c,tr.v.tipoId),estado:'Pendiente',pedId:nodes[i].p.id,cli:c.cli.nombre,dir:dirCompleta(c.cli),lat:nodes[i].lat,lng:nodes[i].lng,arr:l.arr,tarde:l.tarde,bultos:c.bultos,kg:c.kg,m3:c.m3,frio:c.frio,desde:c.cli.desde,hasta:c.cli.hasta,det:nodes[i].p.lineas.map(x=>x.cant+' '+((byId(S.art,x.artId)||{}).nombre||'')).join(', ')}});
+    S.viajes.push({id,fecha:plan.fecha,salida:S.cfg.salida,vehId:tr.v.id,patente:tr.v.patente,tipo:tr.v.tipo,chofer:tr.v.chofer||'',tel:tr.v.tel||'',depo:depoSel().nombre,color:tr.color,stops,km:tr.s.km,min:tr.s.min,fin:tr.s.fin,costo:tr.s.cost,ingreso:tr.ingreso,kg:tr.kg,m3:tr.m3,real:plan.real,geom:tr.geom,line:[[depoSel().lat,depoSel().lng]].concat(...tr.s.legs.map(l=>l.via.map(v=>[v.lat,v.lng]).concat([[nodes[l.idx].lat,nodes[l.idx].lng]]))),estado:'Planificado',kmBase:sb0.km,minBase:sb0.min,costoBase:sb0.cost,litros:tr.s.km*(+tr.v.consumo||consumoDef(tr.v))/100});
     lastConf.push(id);for(const st of stops){const p=byId(S.ped,st.pedId);if(p){p.estado='asignado';p.viajeId=id}}
   }
   save();toast(plan.trips.length+' viajes confirmados');plan=null;renderRes();drawPlan();renderPinfo();renderViajes();
@@ -866,7 +1010,7 @@ function renderVeh(){grid($('#vtable'),S.veh,[
   {after:(o,k)=>{if(k==='tipoId')renderVeh();refreshAll()},canDel:v=>S.viajes.some(x=>x.vehId===v.id)?'Tiene viajes guardados':''})}
 function renderTip(){grid($('#ttable'),S.tipos,[
   {k:'nombre',l:'Tipo de vehículo'},{k:'capKg',l:'Carga kg',t:'num'},{k:'capM3',l:'Volumen m³',t:'num',c:'sh'},{k:'pbt',l:'PBT kg',t:'num'},{k:'maxParadas',l:'Máx. paradas',t:'num',c:'sh'},
-  {k:'velUrbana',l:'Vel. ciudad km/h',t:'num',c:'sh'},{k:'velRuta',l:'Vel. conurbano/ruta km/h',t:'num',c:'sh'},{k:'minParada',l:'Min. fijos por parada',t:'num',c:'sh'},{k:'minBulto',l:'Min. por bulto',t:'num',c:'sh'},{k:'jornada',l:'Jornada máx. h',t:'num',c:'sh'},
+  {k:'velUrbana',l:'Vel. ciudad km/h',t:'num',c:'sh'},{k:'velRuta',l:'Vel. conurbano/ruta km/h',t:'num',c:'sh'},{k:'minParada',l:'Min. fijos por parada',t:'num',c:'sh'},{k:'minBulto',l:'Min. por bulto',t:'num',c:'sh'},{k:'jornada',l:'Jornada máx. h',t:'num',c:'sh'},{k:'consumo',l:'Consumo L/100 km',t:'num',c:'sh'},
   {k:'costoKm',l:'Costo $/km',t:'num'},{k:'costoFijo',l:'Costo fijo $/viaje',t:'num'},{k:'costoHora',l:'Chofer y ayudante $/h',t:'num'}],
   {after:()=>{ensureTarifas();renderVeh();renderTar();renderPed();refreshAll()},canDel:t=>S.veh.some(v=>v.tipoId===t.id)?'Hay vehículos de este tipo':''})}
 const selZon=()=>S.zonas.map(z=>[z.id,z.nombre]);
@@ -878,7 +1022,7 @@ function renderArt(){grid($('#atable'),S.art,[{k:'sku',l:'SKU',c:'sh'},{k:'nombr
   {after:()=>{renderArt();renderPed();refreshAll()},canDel:a=>S.ped.some(p=>p.lineas.some(l=>l.artId===a.id))?'Hay pedidos con este artículo':''})}
 function renderZon(){grid($('#ztable'),S.zonas,[{k:'nombre',l:'Zona',c:'sh'},{k:'_',l:'Detección',ro:z=>z.poly?'polígono':'conurbano '+h(z.regla)},{k:'restringida',l:'Restringida',t:'bool'},{k:'maxPbt',l:'PBT máx kg',t:'num'},{k:'desde',l:'Restricción desde',t:'time'},{k:'hasta',l:'hasta',t:'time'},{k:'urbana',l:'Urbana',t:'bool'},{k:'trafico',l:'Factor tránsito',t:'num',c:'sh'}],{noDel:true,after:()=>{renderPed();renderCli();refreshAll()}})}
 function renderParams(){
-  const P=[['salida','Salida del depósito','time'],['frioPct','Recargo por frío (%)','num'],['pico','Factor hora pico (7 a 10 y 17 a 20 h)','num'],['penTarde','Penalidad por minuto tarde ($)','num']];
+  const P=[['salida','Salida del depósito','time'],['frioPct','Recargo por frío (%)','num'],['pico','Factor hora pico (7 a 10 y 17 a 20 h)','num'],['penTarde','Penalidad por minuto tarde ($)','num'],['precioLitro','Precio del gasoil ($/litro)','num']];
   $('#params').innerHTML=P.map(([k,l,t])=>`<label>${l}<input type="${t==='num'?'number':'time'}" step="any" data-p="${k}" value="${h(S.cfg[k])}"></label>`).join('')+'<p class="status" style="grid-column:1/-1;margin:0">Velocidades, tiempos de parada, jornada y costos se cargan por tipo de vehículo, en la pestaña Vehículos.</p>';
 }
 $('#params').onchange=e=>{const p=e.target.dataset.p,d=e.target.dataset.d;if(p)S.cfg[p]=e.target.type==='number'?+e.target.value:e.target.value;save();$('#salida').value=S.cfg.salida;refreshAll()};
@@ -1009,16 +1153,28 @@ $('#anew').onclick=()=>{S.art.push({id:uid('A'),sku:'',nombre:'Artículo nuevo',
 $('#bnew').onclick=()=>{S.bul.push({id:uid('B'),nombre:'Bulto nuevo',taraKg:0,m3:0.02});save();renderBul()};
 
 /* ---------- Viajes guardados ---------- */
+let vfil='7',vopen=null;
+const ESTST=['Pendiente','Entregado','No entregado','Reprogramado','Cancelado'];
 function renderViajes(){
   const el=$('#vlist');
   if(!S.viajes.length){el.innerHTML='<p class="empty">Todavía no confirmaste viajes. Armalos en “Armar viajes” y tocá “Confirmar viajes y crear hojas de ruta”.</p>';return}
-  el.innerHTML=`<div class="scroll"><table><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Chofer</th><th>Entregas</th><th>Km</th><th>Horario</th><th>Costo</th><th>Tarifa</th><th>Margen</th><th>Estado</th><th></th></tr></thead><tbody>${S.viajes.map((v,i)=>{const late=v.stops.filter(s=>s.tarde>0.5).length;return `<tr><td style="white-space:nowrap"><span class="dot" style="background:${col(v.color)}"></span> <b>${h(v.id)}</b></td><td style="white-space:nowrap">${h(fechaAR(v.fecha))}</td><td style="white-space:nowrap">${h(v.patente)}<br><small style="color:var(--mut)">${h(v.tipo)}</small></td><td><input class="tx" style="min-width:9em" data-vch="${i}" value="${h(v.chofer||'')}" aria-label="Chofer" placeholder="Chofer"><input class="tx" style="min-width:9em;margin-top:4px" data-vtel="${i}" value="${h(v.tel||'')}" aria-label="Teléfono" placeholder="Teléfono"></td><td>${v.stops.length}${late?` <span class="tag late">${late} tarde</span>`:''}</td><td style="white-space:nowrap">${n1(v.km)}${v.real?'':' *'}</td><td style="white-space:nowrap">${h(v.salida)} a ${hm(v.fin)}</td><td style="white-space:nowrap">${ars.format(v.costo)}</td><td style="white-space:nowrap">${ars.format(v.ingreso)}</td><td style="white-space:nowrap">${v.ingreso?Math.round((v.ingreso-v.costo)/v.ingreso*100):0}%</td>
+  const lim=vfil==='todos'?'':addDays(today(),-(+vfil));
+  const rows=S.viajes.map((v,i)=>[v,i]).filter(([v])=>!lim||v.fecha>=lim).sort((a,b)=>String(b[0].fecha).localeCompare(String(a[0].fecha))||b[1]-a[1]);
+  const fil=`<div class="row" style="margin:0 0 10px"><label style="display:flex;gap:8px;align-items:center;white-space:nowrap">Mostrar<select id="vfil" style="margin:0">${[['7','Últimos 7 días y próximos'],['30','Últimos 30 días'],['90','Últimos 90 días'],['todos','Todos']].map(([k,l])=>`<option value="${k}" ${k===vfil?'selected':''}>${l}</option>`).join('')}</select></label><span class="status" style="margin:0">${rows.length} de ${S.viajes.length} viajes</span></div>`;
+  if(!rows.length){el.innerHTML=fil+'<p class="empty">No hay viajes en este período.</p>';return}
+  el.innerHTML=fil+`<div class="scroll"><table><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Chofer</th><th>Entregas</th><th>Km</th><th>Horario</th><th>Costo</th><th>Tarifa</th><th>Margen</th><th>Estado</th><th></th></tr></thead><tbody>${rows.map(([v,i])=>{const late=v.stops.filter(s=>s.tarde>0.5).length,ok=v.stops.filter(s=>s.estado==='Entregado').length,mal=v.stops.filter(s=>s.estado==='No entregado'||s.estado==='Reprogramado').length;return `<tr><td style="white-space:nowrap"><span class="dot" style="background:${col(v.color)}"></span> <b>${h(v.id)}</b>${v.ejemplo?' <span class="tag warn">ejemplo</span>':''}</td><td style="white-space:nowrap">${h(fechaAR(v.fecha))}</td><td style="white-space:nowrap">${h(v.patente)}<br><small style="color:var(--mut)">${h(v.tipo)}</small></td><td><input class="tx" style="min-width:9em" data-vch="${i}" value="${h(v.chofer||'')}" aria-label="Chofer" placeholder="Chofer"><input class="tx" style="min-width:9em;margin-top:4px" data-vtel="${i}" value="${h(v.tel||'')}" aria-label="Teléfono" placeholder="Teléfono"></td><td style="white-space:nowrap">${ok} de ${v.stops.length} entregadas${mal?` <span class="tag late">${mal} con problema</span>`:''}${late?` <span class="tag warn">${late} tarde</span>`:''}<br><button class="btn sm" style="margin-top:4px" data-vent="${i}">${vopen===i?'Ocultar entregas':'Ver y marcar entregas'}</button></td><td style="white-space:nowrap">${n1(v.km)}${v.real?'':' *'}</td><td style="white-space:nowrap">${h(v.salida)} a ${hm(v.fin)}</td><td style="white-space:nowrap">${ars.format(v.costo)}</td><td style="white-space:nowrap">${ars.format(v.ingreso)}</td><td style="white-space:nowrap">${v.ingreso?Math.round((v.ingreso-v.costo)/v.ingreso*100):0}%</td>
   <td><select data-vest="${i}" aria-label="Estado" style="min-width:8.5em">${['Planificado','En curso','Entregado','Cancelado'].map(s=>`<option ${s===v.estado?'selected':''}>${s}</option>`).join('')}</select></td>
-  <td><div style="display:flex;flex-wrap:wrap;gap:6px;min-width:230px">${hojaBtns(v.id)} <button class="btn sm" data-vver="${i}">Ver en mapa</button> <button class="btn sm" data-vcp="${i}">Copiar texto</button> <button class="x" data-vdel="${i}" aria-label="Eliminar viaje">×</button></div></td></tr>`}).join('')}</tbody></table></div><p class="status" id="vstat"></p><p class="status">* km estimados en línea recta (el viaje se armó sin servicio de calles).</p>`;
+  <td><div style="display:flex;flex-wrap:wrap;gap:6px;min-width:230px">${hojaBtns(v.id)} <button class="btn sm" data-vver="${i}">Ver en mapa</button> <button class="btn sm" data-vcp="${i}">Copiar texto</button> <button class="x" data-vdel="${i}" aria-label="Eliminar viaje">×</button></div></td></tr>${vopen===i?`<tr class="lines"><td colspan="12"><table><thead><tr><th>#</th><th>Cliente</th><th>Dirección</th><th>Zona</th><th>Llega</th><th>Carga</th><th>Estado de la entrega</th></tr></thead><tbody>${v.stops.map((st,j)=>`<tr><td><b>${j+1}</b></td><td>${h(st.cli)}<br><small style="color:var(--mut)">${h(st.pedId)}</small></td><td>${h(st.dir)}</td><td>${h(st.zona||'')}</td><td style="white-space:nowrap">${hm(st.arr)}${st.tarde>0.5?' <span class="tag warn">tarde</span>':''}</td><td style="white-space:nowrap">${n0(st.bultos)} bultos · ${n0(st.kg)} kg</td><td><select data-sest="${i}:${j}" aria-label="Estado de la entrega" style="min-width:10em">${ESTST.map(e=>`<option ${e===(st.estado||'Pendiente')?'selected':''}>${e}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table><p class="status" style="margin:6px 0 4px">Más adelante esto lo marca el chofer desde su app. Por ahora lo podés cargar acá; alimenta los indicadores.</p></td></tr>`:''}`}).join('')}</tbody></table></div><p class="status" id="vstat"></p><p class="status">* km estimados en línea recta (el viaje se armó sin servicio de calles).</p>`;
 }
-$('#vlist').addEventListener('change',e=>{const t=e.target.dataset;if(t.vch!=null){S.viajes[+t.vch].chofer=e.target.value;save();return}if(t.vtel!=null){S.viajes[+t.vtel].tel=e.target.value;save();return}if(t.vest==null)return;S.viajes[+t.vest].estado=e.target.value;save()});
+$('#vlist').addEventListener('change',e=>{const t=e.target.dataset;if(e.target.id==='vfil'){vfil=e.target.value;vopen=null;renderViajes();return}
+  if(t.sest!=null){const [a,b]=t.sest.split(':').map(Number);const st=S.viajes[a]&&S.viajes[a].stops[b];if(st){st.estado=e.target.value;save();renderViajes()}return}
+  if(t.vch!=null){S.viajes[+t.vch].chofer=e.target.value;save();return}if(t.vtel!=null){S.viajes[+t.vtel].tel=e.target.value;save();return}if(t.vest==null)return;const vj=S.viajes[+t.vest];vj.estado=e.target.value;
+  if(vj.estado==='Entregado')vj.stops.forEach(st=>{if(!st.estado||st.estado==='Pendiente')st.estado='Entregado'});
+  if(vj.estado==='Cancelado')vj.stops.forEach(st=>{if(st.estado!=='Entregado')st.estado='Cancelado'});
+  save();renderViajes()});
 $('#vlist').addEventListener('click',async e=>{
   const t=e.target.dataset;
+  if(t.vent!=null){vopen=vopen===+t.vent?null:+t.vent;renderViajes();return}
   if(t.vver!=null){const v=S.viajes[+t.vver];show('plan');drawPlan([{color:col(v.color),geom:v.geom,line:v.line,stops:v.stops.map((s,n)=>({lat:s.lat,lng:s.lng,n:n+1,txt:'<b>'+h(s.cli)+'</b><br>'+h(v.id)+' · llega '+hm(s.arr)}))}]);$('#status').textContent='Mostrando el viaje '+v.id+'. Tocá “Armar viajes” para volver a planificar.';return}
   if(t.vcp!=null){const v=S.viajes[+t.vcp];const txt=[`Viaje ${v.id} · ${v.patente} (${v.tipo}) · ${v.fecha} · salida ${v.salida}`].concat(v.stops.map((s,n)=>`${n+1}. ${hm(s.arr)} ${s.cli} · ${s.dir} · ${s.pedId} · ${s.bultos} bultos, ${n0(s.kg)} kg`),[`Regreso ${hm(v.fin)} · ${n1(v.km)} km`]).join('\n');
     try{await navigator.clipboard.writeText(txt);toast('Hoja de ruta copiada')}catch(err){toast('No se pudo copiar')}return}
@@ -1168,7 +1324,7 @@ const IMP={
   veh:{t:'vehículos',key:'patente',list:()=>S.veh,cols:[['patente','Patente','t',1,['dominio']],['tipoId','Tipo de vehículo','r',1,['tipo']],['frio','Frío','b',0,['refrigerado']],['depoId','Depósito base','r',0,['deposito']],['activo','Disponible','b',0,['activo']],['chofer','Chofer','t',0,['conductor']],['tel','Teléfono chofer','t',0,['telefono','celular','telchofer']]],
     ref:{tipoId:v=>{const t=S.tipos.find(x=>norm(x.nombre)===norm(v)||x.id===v);return t?t.id:null},depoId:v=>{if(norm(v)==='cualquiera')return '';const d=S.depos.find(x=>norm(x.nombre)===norm(v)||x.id===v);return d?d.id:null}},refMsg:{tipoId:'tipo de vehículo inexistente (cargalo antes en Tipos de vehículo)',depoId:'depósito inexistente'},
     nuevo:()=>({id:uid('V'),patente:'',tipoId:(S.tipos[0]||{}).id,frio:false,depoId:'',activo:true,chofer:'',tel:''}),after:()=>{renderVeh();refreshAll()}},
-  tip:{t:'tipos de vehículo',key:'nombre',list:()=>S.tipos,cols:[['nombre','Tipo de vehículo','t',1,['tipo','nombre']],['capKg','Carga kg','n',0,['kg','capacidadkg']],['capM3','Volumen m3','n',0,['m3','volumen']],['pbt','PBT kg','n'],['maxParadas','Máx. paradas','n',0,['paradas','maxparadas']],['velUrbana','Vel. ciudad km/h','n',0,['velciudad','velocidadciudad']],['velRuta','Vel. conurbano/ruta km/h','n',0,['velruta','velocidadruta','velconurbano']],['minParada','Min. fijos por parada','n',0,['minparada','minutosparada']],['minBulto','Min. por bulto','n',0,['minbulto']],['jornada','Jornada máx. h','n',0,['jornada']],['costoKm','Costo $/km','n',0,['costokm']],['costoFijo','Costo fijo $/viaje','n',0,['costofijo']],['costoHora','Chofer y ayudante $/h','n',0,['costohora','chofer']]],
+  tip:{t:'tipos de vehículo',key:'nombre',list:()=>S.tipos,cols:[['nombre','Tipo de vehículo','t',1,['tipo','nombre']],['capKg','Carga kg','n',0,['kg','capacidadkg']],['capM3','Volumen m3','n',0,['m3','volumen']],['pbt','PBT kg','n'],['maxParadas','Máx. paradas','n',0,['paradas','maxparadas']],['velUrbana','Vel. ciudad km/h','n',0,['velciudad','velocidadciudad']],['velRuta','Vel. conurbano/ruta km/h','n',0,['velruta','velocidadruta','velconurbano']],['minParada','Min. fijos por parada','n',0,['minparada','minutosparada']],['minBulto','Min. por bulto','n',0,['minbulto']],['jornada','Jornada máx. h','n',0,['jornada']],['consumo','Consumo L/100 km','n',0,['consumo','consumol100km','litros100km']],['costoKm','Costo $/km','n',0,['costokm']],['costoFijo','Costo fijo $/viaje','n',0,['costofijo']],['costoHora','Chofer y ayudante $/h','n',0,['costohora','chofer']]],
     nuevo:()=>({id:uid('T'),nombre:'',capKg:1000,capM3:8,pbt:3500,maxParadas:12,velUrbana:20,velRuta:35,minParada:5,minBulto:0.4,jornada:9,costoKm:600,costoFijo:60000,costoHora:9000}),after:()=>{ensureTarifas();renderTip();renderVeh();renderTar();refreshAll()}},
   dep:{t:'depósitos',key:'nombre',list:()=>S.depos,cols:[['nombre','Depósito','t',1,['nombre']],['dir','Dirección','t',0,['domicilio','direccion']],['lat','Latitud','n',0,['lat']],['lng','Longitud','n',0,['lng','lon','long']],['abre','Abre','h',0,['apertura','desde']],['cierra','Cierra','h',0,['cierre','hasta']]],
     nuevo:()=>({id:uid('D'),nombre:'',dir:'',lat:null,lng:null,abre:'07:00',cierra:'19:00'}),after:()=>geoPendientes('dep')},
@@ -1285,16 +1441,158 @@ async function geoPendientes(m){
   stat.textContent='Ubicados '+ok+' de '+falt.length+'.'+(rv?' '+rv+' quedaron en “revisar”: mirá el detalle en el mapa.':'')+(ok<falt.length?' Los que faltan están marcados “sin ubicar”: usá “Marcar”.':'');
 }
 
+/* ---------- Tableros: ahorros e indicadores ---------- */
+const DB={per:'30',veh:''};
+const mny=v=>{const a=Math.abs(+v||0),sg=v<0?'-':'';return sg+'$ '+(a>=1e6?(a/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M':a>=1e4?Math.round(a/1e3).toLocaleString('es-AR')+' mil':Math.round(a).toLocaleString('es-AR'))};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const ESTCOL={'Entregado':'var(--green)','Programado':'var(--cyan)','Pendiente de programar':'#9fb0c4','Reprogramado':'var(--amber)','No entregado':'var(--red)','Cancelado':'#7d8a99'};
+function dbViajes(){const lim=DB.per==='todos'?'':addDays(today(),-(+DB.per)),hoy=today();
+  return S.viajes.filter(v=>(!lim||v.fecha>=lim)&&v.fecha<=hoy&&(!DB.veh||v.vehId===DB.veh))}
+function tipoViaje(v){const ve=byId(S.veh,v.vehId);return (ve&&byId(S.tipos,ve.tipoId))||S.tipos.find(t=>t.nombre===v.tipo)||{}}
+function dbCalc(vs){
+  const pl=+S.cfg.precioLitro||0;
+  const R={viajes:0,km:0,kmB:0,min:0,minB:0,costo:0,costoB:0,ingreso:0,litros:0,litrosB:0,comb:0,otrosKm:0,chofer:0,fijo:0,kg:0,cap:0,ent:0,enHora:0,stops:0,est:{},dias:{},veh:{},zona:{},sinBase:0,ejemplo:false};
+  for(const v of vs){
+    if(v.ejemplo)R.ejemplo=true;
+    if(v.estado==='Cancelado'){R.est.Cancelado=(R.est.Cancelado||0)+v.stops.length;continue}
+    const t=tipoViaje(v),cons=+t.consumo||14,km=+v.km||0,mn=+v.min||0,c=+v.costo||0,hasB=Number.isFinite(+v.kmBase)&&v.kmBase!=null;
+    const kmB=hasB?+v.kmBase:km,mnB=hasB?+v.minBase:mn,cB=hasB?+v.costoBase:c;if(!hasB)R.sinBase++;
+    const lit=Number.isFinite(+v.litros)&&v.litros!=null?+v.litros:km*cons/100,litB=kmB*cons/100;
+    let f=+t.costoFijo||0,kc=km*(+t.costoKm||0),ch=mn/60*(+t.costoHora||0);const sum=f+kc+ch,k=sum>0?c/sum:0;f*=k;kc*=k;ch*=k;
+    const cb=Math.min(kc,lit*pl);
+    R.viajes++;R.km+=km;R.kmB+=kmB;R.min+=mn;R.minB+=mnB;R.costo+=c;R.costoB+=cB;R.ingreso+=+v.ingreso||0;R.litros+=lit;R.litrosB+=litB;
+    R.comb+=cb;R.otrosKm+=kc-cb;R.chofer+=ch;R.fijo+=f;R.kg+=+v.kg||0;R.cap+=+t.capKg||0;
+    const d=R.dias[v.fecha]||(R.dias[v.fecha]={costo:0,costoB:0,km:0,ent:0,stops:0});d.costo+=c;d.costoB+=cB;d.km+=km;d.stops+=v.stops.length;
+    const kv=v.vehId||v.patente,vv=R.veh[kv]||(R.veh[kv]={pat:v.patente,tipo:v.tipo,viajes:0,km:0,kmB:0,costo:0,costoB:0,ingreso:0,ent:0,stops:0,kg:0,cap:0});
+    vv.viajes++;vv.km+=km;vv.kmB+=kmB;vv.costo+=c;vv.costoB+=cB;vv.ingreso+=+v.ingreso||0;vv.stops+=v.stops.length;vv.kg+=+v.kg||0;vv.cap+=+t.capKg||0;
+    const fin=v.estado==='Entregado';
+    for(const st of v.stops){let e=st.estado||'Pendiente';if(e==='Pendiente')e='Programado';R.est[e]=(R.est[e]||0)+1;R.stops++;
+      if(e==='Entregado'){R.ent++;d.ent++;vv.ent++}if(!(st.tarde>0.5))R.enHora++;
+      const zn=st.zona||'Sin zona',z=R.zona[zn]||(R.zona[zn]={ent:0,tar:0});z.ent++;z.tar+=+st.tarifa||0}
+  }
+  R.ahorro=R.costoB-R.costo;R.kmA=R.kmB-R.km;R.litA=R.litrosB-R.litros;R.hA=(R.minB-R.min)/60;R.co2=R.litA*2.68;
+  R.nDias=Object.keys(R.dias).length;
+  return R;
+}
+function dbFil(exp){
+  return `<label>Período<select data-dbper>${[['7','Últimos 7 días'],['30','Últimos 30 días'],['90','Últimos 90 días'],['todos','Todo el historial']].map(([k,l])=>`<option value="${k}" ${k===DB.per?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Vehículo<select data-dbveh><option value="">Todos</option>${S.veh.map(v=>`<option value="${h(v.id)}" ${v.id===DB.veh?'selected':''}>${h(v.patente)} · ${h(tipoDe(v).nombre||'')}</option>`).join('')}</select></label>${exp?'<button class="btn" data-dbexp>Exportar reporte (Excel)</button>':''}`;
+}
+function svgLinea(days){
+  const W=720,H=250,L=66,Rr=14,T=14,B=30,n=days.length;
+  if(n<2)return '<p class="empty">Hace falta más de un día con viajes para ver la evolución.</p>';
+  const mx=Math.max(...days.map(d=>Math.max(d[1].costo,d[1].costoB)))*1.1||1;
+  const x=i=>L+(W-L-Rr)*i/(n-1),y=v=>T+(H-T-B)*(1-v/mx);
+  const pA=days.map((d,i)=>x(i).toFixed(1)+','+y(d[1].costoB).toFixed(1)),pB=days.map((d,i)=>x(i).toFixed(1)+','+y(d[1].costo).toFixed(1));
+  let g='';for(let k=0;k<=4;k++){const v=mx*k/4,yy=y(v).toFixed(1);g+=`<line x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}" style="stroke:var(--line)"/><text x="${L-8}" y="${(+yy+4).toFixed(1)}" text-anchor="end">${mny(v)}</text>`}
+  const step=Math.ceil(n/8);let xl='';days.forEach((d,i)=>{if(i%step===0||i===n-1)xl+=`<text x="${x(i).toFixed(1)}" y="${H-9}" text-anchor="middle">${d[0].slice(8,10)}/${d[0].slice(5,7)}</text>`});
+  const pts=days.map((d,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(d[1].costo).toFixed(1)}" r="3.5" style="fill:var(--cyanT)"><title>${fechaAR(d[0])}: con Rutavia ${ars.format(d[1].costo)} · sin optimizar ${ars.format(d[1].costoB)} · ahorro ${ars.format(d[1].costoB-d[1].costo)}</title></circle>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Costo diario con Rutavia y sin optimizar">${g}${xl}<polygon points="${pA.join(' ')} ${pB.slice().reverse().join(' ')}" style="fill:var(--green);fill-opacity:.2"/><polyline points="${pA.join(' ')}" style="fill:none;stroke:#8a98a8;stroke-width:2;stroke-dasharray:5 4"/><polyline points="${pB.join(' ')}" style="fill:none;stroke:var(--cyanT);stroke-width:2.5"/>${pts}</svg>
+  <div class="leg"><span><i class="lg" style="background:var(--cyanT)"></i>Costo real con Rutavia</span><span><i class="lg" style="background:#8a98a8"></i>Costo sin optimizar (orden de carga)</span><span><i class="lg" style="background:var(--green);opacity:.5"></i>Ahorro</span></div>`;
+}
+function svgBarras(days,key,fmt,color,label){
+  const W=720,H=220,L=50,Rr=10,T=12,B=30,n=days.length;if(!n)return '<p class="empty">Sin datos.</p>';
+  const mx=Math.max(...days.map(d=>d[1][key]))*1.12||1,bw=(W-L-Rr)/n;const y=v=>T+(H-T-B)*(1-v/mx);
+  let g='';for(let k=0;k<=4;k++){const v=mx*k/4,yy=y(v).toFixed(1);g+=`<line x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}" style="stroke:var(--line)"/><text x="${L-6}" y="${(+yy+4).toFixed(1)}" text-anchor="end">${n0(v)}</text>`}
+  const step=Math.ceil(n/10);
+  const bars=days.map((d,i)=>{const v=d[1][key],yy=y(v),xx=L+i*bw+bw*.18;return `<rect x="${xx.toFixed(1)}" y="${yy.toFixed(1)}" width="${(bw*.64).toFixed(1)}" height="${Math.max(0,H-B-yy).toFixed(1)}" rx="3" style="fill:${color}"><title>${fechaAR(d[0])}: ${fmt(v)}</title></rect>${i%step===0||i===n-1?`<text x="${(L+i*bw+bw/2).toFixed(1)}" y="${H-9}" text-anchor="middle">${d[0].slice(8,10)}/${d[0].slice(5,7)}</text>`:''}`}).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(label)}">${g}${bars}</svg>`;
+}
+const hbars=(rows,max)=>`<div class="hb">${rows.map(([l,v,c,extra])=>`<span>${h(l)}</span><span class="tr"><i style="width:${max?Math.max(v?1.5:0,v/max*100):0}%;background:${c}"></i></span><b>${extra!=null?extra:n0(v)}</b>`).join('')}</div>`;
+function dbVacio(){
+  const hayEj=S.viajes.some(v=>v.ejemplo);
+  return `<div class="card" style="text-align:center;padding:34px 16px"><h3 style="font-size:18px">Todavía no hay viajes en este período</h3><p class="cs" style="max-width:60ch;margin:6px auto 16px">Los tableros se arman solos con los viajes que confirmás en “Armar viajes”. ${hayEj?'Probá con un período más largo.':'Si querés ver cómo se ven con datos, cargá un historial de ejemplo de 30 días.'}</p><div class="row" style="justify-content:center">${hayEj?'':'<button class="btn pri" data-dbej>Cargar historial de ejemplo</button>'}<button class="btn" data-dbgo>Ir a Armar viajes</button></div></div>`;
+}
+const dbEjBanner=R=>R.ejemplo?`<div class="dbej"><b>Incluye un historial de ejemplo</b><span>Son viajes generados para la demo. Los tuyos se suman a medida que confirmás viajes.</span><button class="btn sm" data-dbquitar>Quitar historial de ejemplo</button></div>`:'';
+function renderDB(){
+  document.querySelectorAll('[data-fil]').forEach(e=>e.innerHTML=dbFil(e.dataset.fil==='exp'));
+  const vs=dbViajes(),R=dbCalc(vs);
+  if(!R.viajes&&!R.stops){$('#dbA').innerHTML=dbVacio();$('#dbK').innerHTML=dbVacio();return}
+  const days=Object.entries(R.dias).sort((a,b)=>a[0].localeCompare(b[0]));
+  const proyM=R.nDias?R.ahorro/R.nDias*22:0;
+  const vehRows=Object.values(R.veh).sort((a,b)=>(b.costoB-b.costo)-(a.costoB-a.costo));
+  /* Tablero de ahorros */
+  const comp=[['Combustible (gasoil)',R.comb,'#e08a1e'],['Otros costos por km (cubiertas, mantenimiento, peajes)',R.otrosKm,'#7c6cf0'],['Chofer y ayudante',R.chofer,'#0ea5d0'],['Costo fijo por viaje',R.fijo,'#3d5a80']];
+  $('#dbA').innerHTML=dbEjBanner(R)+`
+  <div class="dbhero"><div><small>Ahorro en el período</small><b>${ars.format(R.ahorro)}</b><span>${pct(R.ahorro,R.costoB)}% menos que hacer los mismos ${n0(R.viajes)} viajes sin optimizar · ${n0(R.nDias)} ${R.nDias===1?'día':'días'} con viajes</span></div>
+    <div class="proj"><small>Proyección mensual del ahorro</small><b>${ars.format(proyM)}</b><small>Proyección anual: ${ars.format(proyM*12)} (22 días hábiles por mes)</small></div></div>
+  <div class="kgrid k4">
+    <div class="kc g"><small>Kilómetros ahorrados</small><b>${n0(R.kmA)} km</b><span>${pct(R.kmA,R.kmB)}% menos · recorridos ${n0(R.km)} km</span></div>
+    <div class="kc g"><small>Gasoil ahorrado</small><b>${n0(R.litA)} L</b><span>${ars.format(R.litA*(+S.cfg.precioLitro||0))} a ${ars.format(+S.cfg.precioLitro||0)}/litro</span></div>
+    <div class="kc g"><small>Horas de chofer ahorradas</small><b>${n1(R.hA)} h</b><span>${ars.format(Math.max(0,R.hA)*(R.min?R.chofer/(R.min/60):0))} en jornales</span></div>
+    <div class="kc g"><small>CO₂ evitado</small><b>${n0(R.co2)} kg</b><span>2,68 kg de CO₂ por litro de gasoil</span></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Gasto de flete</h3><p class="cs">En qué se va lo que cuesta mover la carga en el período.</p>
+      <div class="stk">${comp.map(([l,v,c])=>`<i style="width:${R.costo?v/R.costo*100:0}%;background:${c}" title="${h(l)}: ${ars.format(v)}"></i>`).join('')}</div>
+      <table class="ft"><tbody>${comp.map(([l,v,c])=>`<tr><td><i class="lg" style="background:${c}"></i>${h(l)}</td><td class="r">${pct(v,R.costo)}%</td><td class="r">${ars.format(v)}</td></tr>`).join('')}
+      <tr class="tot"><td>Total gasto de flete</td><td class="r"></td><td class="r">${ars.format(R.costo)}</td></tr>
+      <tr class="sep"><td>Tarifa cobrada a clientes</td><td class="r"></td><td class="r">${ars.format(R.ingreso)}</td></tr>
+      <tr><td><b>Margen</b></td><td class="r"><b>${pct(R.ingreso-R.costo,R.ingreso)}%</b></td><td class="r" style="color:${R.ingreso-R.costo>=0?'var(--greenT)':'var(--redT)'}"><b>${ars.format(R.ingreso-R.costo)}</b></td></tr>
+      <tr><td>Costo por entrega · por km</td><td class="r"></td><td class="r">${ars.format(R.stops?R.costo/R.stops:0)} · ${ars.format(R.km?R.costo/R.km:0)}</td></tr>
+      <tr><td>Gasoil consumido</td><td class="r"></td><td class="r">${n0(R.litros)} L</td></tr></tbody></table></div>
+    <div class="card"><h3>Costo diario: con Rutavia y sin optimizar</h3><p class="cs">El área verde es lo que se ahorró cada día.</p>${svgLinea(days)}</div>
+  </div>
+  <div class="card"><h3>Ahorro por vehículo</h3><div class="scroll"><table class="ft rt"><thead><tr><th>Vehículo</th><th class="r">Viajes</th><th class="r">Km reales</th><th class="r">Km sin optimizar</th><th class="r">Km ahorrados</th><th class="r">Gasto de flete</th><th class="r">Ahorro</th><th class="r">Margen</th></tr></thead><tbody>
+    ${vehRows.map(v=>`<tr><td><b>${h(v.pat)}</b> <small style="color:var(--mut)">${h(v.tipo)}</small></td><td class="r">${n0(v.viajes)}</td><td class="r">${n0(v.km)}</td><td class="r">${n0(v.kmB)}</td><td class="r">${n0(v.kmB-v.km)} (${pct(v.kmB-v.km,v.kmB)}%)</td><td class="r">${ars.format(v.costo)}</td><td class="r" style="color:var(--greenT)"><b>${ars.format(v.costoB-v.costo)}</b></td><td class="r">${pct(v.ingreso-v.costo,v.ingreso)}%</td></tr>`).join('')}
+    <tr class="tot"><td>Total</td><td class="r">${n0(R.viajes)}</td><td class="r">${n0(R.km)}</td><td class="r">${n0(R.kmB)}</td><td class="r">${n0(R.kmA)}</td><td class="r">${ars.format(R.costo)}</td><td class="r">${ars.format(R.ahorro)}</td><td class="r">${pct(R.ingreso-R.costo,R.ingreso)}%</td></tr></tbody></table></div></div>
+  <p class="dbnote">Cómo se calcula: para cada viaje confirmado, Rutavia guarda también lo que costaría hacer las mismas entregas, con el mismo vehículo, en el orden en que se cargaron los pedidos. El ahorro es la diferencia. El gasto de flete usa los costos de cada tipo de vehículo (pestaña Vehículos); el combustible, su consumo cada 100 km y el precio del gasoil de Parámetros. Los viajes cancelados no suman.${R.sinBase?` ${R.sinBase} viajes confirmados antes de esta versión no tienen línea base y no suman ahorro.`:''}</p>`;
+  /* Indicadores */
+  const pendProg=S.ped.filter(p=>p.estado==='pendiente'&&(DB.per==='todos'||p.fecha>=addDays(today(),-(+DB.per)))&&p.fecha<=today()).length;
+  const est=[['Entregado',R.est['Entregado']||0],['Programado',R.est['Programado']||0],['Pendiente de programar',DB.veh?0:pendProg],['Reprogramado',R.est['Reprogramado']||0],['No entregado',R.est['No entregado']||0],['Cancelado',R.est['Cancelado']||0]];
+  const estMax=Math.max(...est.map(e=>e[1]));const totSrv=est.reduce((a,e)=>a+e[1],0);
+  const zonas=Object.entries(R.zona).sort((a,b)=>b[1].ent-a[1].ent),zMax=Math.max(0,...zonas.map(z=>z[1].ent));
+  const rutas=vs.slice().sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||String(b.id).localeCompare(String(a.id)));
+  const MOST=40;
+  $('#dbK').innerHTML=dbEjBanner(R)+`
+  <div class="kgrid k4">
+    <div class="kc c"><small>Viajes realizados</small><b>${n0(R.viajes)}</b><span>${n0(R.nDias)} ${R.nDias===1?'día':'días'} · ${n1(R.nDias?R.viajes/R.nDias:0)} por día</span></div>
+    <div class="kc c"><small>Entregas realizadas</small><b>${n0(R.ent)}</b><span>${pct(R.ent,R.stops)}% de ${n0(R.stops)} programadas</span></div>
+    <div class="kc c"><small>Km recorridos</small><b>${n0(R.km)}</b><span>${n1(R.stops?R.km/R.stops:0)} km por entrega</span></div>
+    <div class="kc c"><small>Horas en ruta</small><b>${n0(R.min/60)} h</b><span>${n1(R.viajes?R.min/60/R.viajes:0)} h por viaje</span></div>
+    <div class="kc ${pct(R.enHora,R.stops)>=90?'g':'a'}"><small>Entregas en horario</small><b>${pct(R.enHora,R.stops)}%</b><span>dentro de la ventana del cliente</span></div>
+    <div class="kc"><small>Ocupación de carga</small><b>${pct(R.kg,R.cap)}%</b><span>${n0(R.kg)} kg de ${n0(R.cap)} kg de capacidad</span></div>
+    <div class="kc"><small>Costo por entrega</small><b>${ars.format(R.stops?R.costo/R.stops:0)}</b><span>${ars.format(R.km?R.costo/R.km:0)} por km</span></div>
+    <div class="kc"><small>Tarifa por entrega</small><b>${ars.format(R.stops?R.ingreso/R.stops:0)}</b><span>margen ${pct(R.ingreso-R.costo,R.ingreso)}%</span></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Estado de los servicios</h3><p class="cs">${n0(totSrv)} entregas en el período, según su estado.</p>${hbars(est.map(([l,v])=>[l,v,ESTCOL[l],n0(v)+' · '+pct(v,totSrv)+'%']),estMax)}</div>
+    <div class="card"><h3>Km recorridos por día</h3><p class="cs">Total ${n0(R.km)} km · promedio ${n0(R.nDias?R.km/R.nDias:0)} km por día.</p>${svgBarras(days,'km',v=>n0(v)+' km','var(--cyanT)','Km recorridos por día')}</div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>Entregas y facturación por zona</h3><p class="cs">Cantidad de entregas y tarifa cobrada en cada zona.</p>${hbars(zonas.map(([z,o])=>[z,o.ent,'var(--green)',n0(o.ent)+' · '+mny(o.tar)]),zMax)}</div>
+    <div class="card"><h3>Por vehículo</h3><div class="scroll"><table class="ft rt"><thead><tr><th>Vehículo</th><th class="r">Viajes</th><th class="r">Entregas</th><th class="r">Km</th><th class="r">Ocupación</th><th class="r">Margen</th></tr></thead><tbody>${vehRows.map(v=>`<tr><td><b>${h(v.pat)}</b> <small style="color:var(--mut)">${h(v.tipo)}</small></td><td class="r">${n0(v.viajes)}</td><td class="r">${n0(v.ent)} de ${n0(v.stops)}</td><td class="r">${n0(v.km)}</td><td class="r">${pct(v.kg,v.cap)}%</td><td class="r">${pct(v.ingreso-v.costo,v.ingreso)}%</td></tr>`).join('')}</tbody></table></div></div>
+  </div>
+  <div class="card"><h3>Datos por ruta</h3><p class="cs">${rutas.length>MOST?`Se muestran las ${MOST} más recientes de ${rutas.length}. El reporte de Excel trae todas.`:`${rutas.length} rutas en el período.`}</p><div class="scroll"><table class="ft rt"><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Chofer</th><th class="r">Entregas</th><th class="r">Km</th><th class="r">Ahorro km</th><th class="r">Horas</th><th class="r">Ocupación</th><th class="r">En horario</th><th class="r">Costo</th><th class="r">Tarifa</th><th class="r">Margen</th><th>Estado</th></tr></thead><tbody>
+    ${rutas.slice(0,MOST).map(v=>{const t=tipoViaje(v),ok=v.stops.filter(s=>s.estado==='Entregado').length,eh=v.stops.filter(s=>!(s.tarde>0.5)).length,kb=v.kmBase!=null?+v.kmBase:+v.km;return `<tr><td><span class="est" style="background:${col(v.color)}"></span><b>${h(v.id)}</b></td><td>${h(fechaAR(v.fecha))}</td><td>${h(v.patente)}</td><td>${h(v.chofer||'—')}</td><td class="r">${ok} de ${v.stops.length}</td><td class="r">${n1(v.km)}</td><td class="r">${n1(kb-v.km)}</td><td class="r">${n1(v.min/60)}</td><td class="r">${pct(v.kg,+t.capKg||0)}%</td><td class="r">${pct(eh,v.stops.length)}%</td><td class="r">${ars.format(v.costo)}</td><td class="r">${ars.format(v.ingreso)}</td><td class="r">${pct(v.ingreso-v.costo,v.ingreso)}%</td><td>${h(v.estado||'')}</td></tr>`}).join('')}
+  </tbody></table></div></div>`;
+}
+function dbCsv(){
+  const vs=dbViajes().sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))),pl=+S.cfg.precioLitro||0,q=x=>{const t=String(x??'');return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t},nm=v=>(Math.round((+v||0)*100)/100).toString().replace('.',',');
+  const head=['Viaje','Fecha','Vehículo','Tipo','Chofer','Estado','Entregas programadas','Entregadas','No entregadas','Reprogramadas','En horario','Km','Km sin optimizar','Km ahorrados','Horas','Litros gasoil','Gasoil $','Kg','Ocupación %','Costo flete $','Costo sin optimizar $','Ahorro $','Tarifa $','Margen $','Margen %'];
+  const rows=vs.map(v=>{const t=tipoViaje(v),c=s=>v.stops.filter(x=>x.estado===s).length,kb=v.kmBase!=null?+v.kmBase:+v.km,cb=v.costoBase!=null?+v.costoBase:+v.costo,lit=v.litros!=null?+v.litros:(+v.km)*(+t.consumo||14)/100;
+    return [v.id,fechaAR(v.fecha),v.patente,v.tipo,v.chofer,v.estado,v.stops.length,c('Entregado'),c('No entregado'),c('Reprogramado'),v.stops.filter(s=>!(s.tarde>0.5)).length,nm(v.km),nm(kb),nm(kb-v.km),nm(v.min/60),nm(lit),nm(lit*pl),nm(v.kg),pct(v.kg,+t.capKg||0),nm(v.costo),nm(cb),nm(cb-v.costo),nm(v.ingreso),nm(v.ingreso-v.costo),pct(v.ingreso-v.costo,v.ingreso)].map(q).join(';')});
+  return '﻿'+[head.join(';')].concat(rows).join('\r\n');
+}
+document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-dbper]')){DB.per=t.value;renderDB()}else if(t.matches('[data-dbveh]')){DB.veh=t.value;renderDB()}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-dbexp],[data-dbej],[data-dbquitar],[data-dbgo]');if(!t)return;
+  if(t.matches('[data-dbgo]')){show('plan');return}
+  if(t.matches('[data-dbej]')){S.viajes=S.viajes.concat(histEjemplo(S));save();renderViajes();renderDB();toast('Historial de ejemplo cargado');return}
+  if(t.matches('[data-dbquitar]')){S.viajes=S.viajes.filter(v=>!v.ejemplo);save();renderViajes();renderDB();toast('Historial de ejemplo quitado');return}
+  if(t.matches('[data-dbexp]')){const r=await bajar('rutavia-reporte-rutas-'+today()+'.csv',dbCsv(),'text/csv');if(r)toast(r)}
+});
+
 /* ---------- Navegación ---------- */
 function show(v){if(window.__nube)window.__nube.vista(v);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('act',s.id==='v-'+v));
   if(v==='plan'&&map)setTimeout(()=>{map.invalidateSize();if(lastPts&&lastPts.length>1)map.fitBounds(lastPts,{padding:[30,30],maxZoom:14})},30);
   if(v==='depositos'){initDmap();setTimeout(()=>{dmap&&dmap.invalidateSize();drawDepos()},30)}
+  if(v==='tablero'||v==='kpi')renderDB();
   if(v==='clientes'){initCmap();setTimeout(()=>{cmap&&cmap.invalidateSize();drawClientes()},30)}
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
-function renderTables(){renderTip();renderVeh();renderTar();renderDep();renderArt();renderBul();renderZon();renderParams();renderCli();renderPed();renderViajes()}
+function renderTables(){renderTip();renderVeh();renderTar();renderDep();renderArt();renderBul();renderZon();renderParams();renderCli();renderPed();renderViajes();renderDB()}
 function boot(){
   ensureTarifas();renderImpBars();
   plan=null;$('#fecha').value=S.cfg.fecha;$('#salida').value=S.cfg.salida;$('#pfecha').value=S.cfg.fecha;
@@ -1305,6 +1603,52 @@ window.__app={get S(){return S},set S(v){S=v},demo,validar,boot,save,toast,h,tod
   setKey(k){KEY=k},keyDemo:KEY0,
   async setProv(p){if(p==='geoapify'&&!GKEY)p='osm';if(p===PROV)return;PROV=p;for(const m of [map,cmap,dmap])if(m)baseTiles(m);tilesOk=false;await checkOnline()},
   armar,checkOnline};
+/* ---------- Acceso a la plataforma ---------- */
+{
+const portal=$('#portal'),card=$('#ptCard'),SIT=String(CFG.sitio||'').replace(/\/$/,''),WAN=String(CFG.whatsapp||'').replace(/\D/g,'');
+$('#ptLegal').innerHTML=(SIT?`<a href="${h(SIT)}/" target="_blank" rel="noopener">Sitio de Rutavia</a><a href="${h(SIT)}/terminos.html" target="_blank" rel="noopener">Términos</a><a href="${h(SIT)}/privacidad.html" target="_blank" rel="noopener">Privacidad</a>`:'')+(WAN?`<a href="https://wa.me/${WAN}" target="_blank" rel="noopener">Soporte por WhatsApp</a>`:'');
+const skip=()=>{if(/[?&]demo\b/.test(location.search))return true;try{return sessionStorage.getItem('rutavia:portal')==='demo'}catch(e){return false}};
+const conSesion=()=>!!window.__nube||!!(window.__sb&&window.__ptUser);
+function cerrarPortal(demo){portal.hidden=true;if(demo){try{sessionStorage.setItem('rutavia:portal','demo')}catch(e){}}}
+function abrirPortal(){try{sessionStorage.removeItem('rutavia:portal')}catch(e){}portal.hidden=false;form()}
+const LOCK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const DEMO=`<button class="pt-demo" type="button" data-ptdemo><span><b>Explorar la demo sin cuenta</b><small>Datos de ejemplo, sin registrarte.</small></span><span aria-hidden="true" style="font-size:20px;color:#0a7fa0">→</span></button>`;
+function trad(e){const m=String((e&&(e.message||e.error_description))||e||'');
+  if(/Invalid login credentials/i.test(m))return 'Email o contraseña incorrectos.';
+  if(/Email not confirmed/i.test(m))return 'Todavía no confirmaste tu email. Buscá el mensaje que te mandamos (revisá también spam).';
+  if(/rate limit|too many/i.test(m))return 'Demasiados intentos seguidos. Esperá unos minutos y probá de nuevo.';
+  if(/Failed to fetch|NetworkError|network/i.test(m))return 'No hay conexión con el servidor. Revisá internet y probá de nuevo.';
+  return m||'No pudimos ingresar. Probá de nuevo.'}
+function form(){
+  if(!window.__sb){card.innerHTML=`<h2 id="ptT">Bienvenido a Rutavia</h2><p class="sub">Conocé la plataforma con datos de ejemplo.</p>${DEMO}`;return}
+  card.innerHTML=`<h2 id="ptT">Acceso a la plataforma</h2><p class="sub">Ingresá con el usuario de tu empresa.</p>
+    <form id="ptForm" novalidate><label>Email corporativo<input type="email" name="email" autocomplete="email" required placeholder="nombre@empresa.com"></label>
+    <label>Contraseña<input type="password" name="clave" autocomplete="current-password" required></label>
+    <div class="pt-row"><button type="button" class="pt-link" data-olvido>¿Olvidaste tu contraseña?</button></div>
+    <p class="pt-err" role="alert"></p><button class="pt-btn pri" type="submit">Ingresar</button></form>
+    <div class="pt-or">¿Primera vez?</div>
+    <button class="pt-btn sec" type="button" data-modo="alta">Crear cuenta de empresa · 30 días gratis</button>
+    ${DEMO}<p class="pt-sec">${LOCK} Conexión cifrada · cada empresa ve solo sus datos</p>`;
+  const f=$('#ptForm');setTimeout(()=>{if(!portal.hidden)f.email.focus()},50);
+  f.onsubmit=async e=>{e.preventDefault();const em=f.email.value.trim().toLowerCase(),cl=f.clave.value,er=f.querySelector('.pt-err'),b=f.querySelector('[type=submit]');er.textContent='';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){er.textContent='Revisá el email.';return}
+    if(!cl){er.textContent='Escribí tu contraseña.';return}
+    b.disabled=true;b.textContent='Ingresando…';
+    try{const {error}=await window.__sb.auth.signInWithPassword({email:em,password:cl});if(error)throw error;cerrarPortal(false)}
+    catch(x){er.textContent=trad(x);b.disabled=false;b.textContent='Ingresar'}};
+}
+portal.addEventListener('click',e=>{if(e.target.closest('[data-ptdemo]')){cerrarPortal(true);show('tablero')}});
+$('.brand.home').addEventListener('click',()=>{if(!conSesion())abrirPortal();else show('tablero')});
+if(skip())cerrarPortal(false);
+(window.__nubeLista||Promise.resolve()).then(async()=>{
+  if(window.__sb){
+    try{const {data}=await window.__sb.auth.getSession();window.__ptUser=data&&data.session?data.session.user:null}catch(e){window.__ptUser=null}
+    window.__sb.auth.onAuthStateChange((ev,ses)=>{window.__ptUser=ses?ses.user:null;if(ev==='SIGNED_IN'&&ses)cerrarPortal(false);if(ev==='SIGNED_OUT')abrirPortal()});
+  }
+  if(conSesion())cerrarPortal(false);else if(!portal.hidden)form();
+});
+}
+
 document.dispatchEvent(new Event('rutavia:lista'));
 (window.__nubeLista||Promise.resolve()).then(()=>checkOnline()).then(armar);
 }
