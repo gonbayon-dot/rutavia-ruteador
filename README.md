@@ -18,5 +18,10 @@ Módulo ruteador de Rutavia para demos y validación con pymes de transporte. Un
 ## Rutavia Chofer (app del chofer)
 - `chofer/`: app web para el celular del chofer (sin cuenta). Se abre con el link que manda “Enviar al chofer” por WhatsApp.
 - El chofer ve las paradas en orden y en el mapa, navega con Google Maps o Waze y confirma cada entrega: Entregado, No entregado (con motivo) o Reprogramado, con foto, firma, quién recibió, observaciones, hora y ubicación. Sin señal, guarda todo en el celular y lo envía cuando vuelve.
-- Con cuenta: el viaje se publica en la nube con un código secreto (vence a los 7 días) y las confirmaciones aparecen solas en la pestaña Viajes, con foto y firma. En la demo, el viaje va dentro del link y las confirmaciones quedan en el celular.
+- Novedades en ruta (demora, corte o desvío, accidente, falla mecánica, etc.): cambian el estado del viaje (Demorado / Detenido) y le llegan a la oficina.
+- “Avisar al cliente que llego”: abre WhatsApp al teléfono de contacto del cliente con el link de seguimiento (`chofer/seguimiento.html`): el destinatario ve solo su entrega, la hora estimada y el vehículo en el mapa.
+- Ubicación en vivo cada minuto mientras la app está abierta (mantiene la pantalla encendida si el celular lo permite). En el ruteador, “En ruta ahora” muestra el mapa en vivo y el recorrido real.
+- Viajes: “Viaje manual” para mandar paradas elegidas a mano y “Descargar Excel de entregas” (entregas y novedades). Indicadores por chofer, motivos de no entrega y novedades.
+- Con cuenta, el viaje se publica en la nube con un código secreto (vence a los 7 días). En la demo, el viaje va dentro del link y las confirmaciones quedan en el celular.
 - Activar: correr `supabase/chofer.sql` en Supabase › SQL Editor (después de `esquema.sql`).
+- Costo 0: el tránsito y los desvíos en vivo los resuelve Google Maps o Waze al navegar; los avisos al cliente salen del WhatsApp del chofer (los envíos automáticos por WhatsApp o SMS son pagos).

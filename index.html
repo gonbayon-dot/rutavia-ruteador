@@ -365,7 +365,8 @@ dialog.dlg::backdrop{background:rgba(8,16,28,.55)}
 
 <section class="view" id="v-viajes"><div class="wrap">
   <h2>Viajes guardados</h2>
-  <p class="lead">Cada viaje confirmado tiene su hoja de ruta en PDF para el chofer, con orden de entregas, horarios estimados, carga y espacio para la firma de cada cliente. Si eliminás un viaje, sus pedidos vuelven a pendientes.</p>
+  <p class="lead">Cada viaje confirmado tiene su hoja de ruta en PDF y se manda al celular del chofer con “Enviar al chofer”: ahí sigue la ruta, confirma cada entrega con foto y firma, carga novedades y avisa al cliente que llega. Si eliminás un viaje, sus pedidos vuelven a pendientes.</p>
+  <div id="vivoBox"></div>
   <div id="vlist"></div>
 </div></section>
 
@@ -560,7 +561,9 @@ function histEjemplo(o){
   const kmDe=r=>{let k=0,c=d0;for(const p of r){k+=hav(c,p)*1.3;c=p}return k+hav(c,d0)*1.3};
   const nn=pts=>{const rest=pts.slice(),r=[];let cur=d0;while(rest.length){let bi=0,bd=1e9;rest.forEach((p,i)=>{const d=hav(cur,p);if(d<bd){bd=d;bi=i}});cur=rest.splice(bi,1)[0];r.push(cur)}
     let imp=true;while(imp){imp=false;for(let i=0;i<r.length-1;i++)for(let j=i+1;j<r.length;j++){const t=r.slice(0,i).concat(r.slice(i,j+1).reverse(),r.slice(j+1));if(kmDe(t)<kmDe(r)-0.01){r.splice(0,r.length,...t);imp=true}}}return r};
-  const out=[],hoy=o.cfg.fecha||today();let n=0;
+  const out=[],hoy=o.cfg.fecha||today();let n=0,s2=7;const r2=()=>{s2=(s2*48271)%2147483647;return (s2-1)/2147483646};
+  const MOT={'No entregado':['Cerrado','Cliente ausente','Rechazó la mercadería','Dirección incorrecta','Sin acceso o sin lugar para estacionar'],'Reprogramado':['Lo pidió el cliente','No llegué a tiempo','Fuera de horario de recepción']};
+  const NOVS=['Demora por tránsito','Corte o desvío','Problema con la carga','Falla mecánica'];
   for(let back=30;back>=1;back--){
     const f=addDays(hoy,-back),dw=new Date(f+'T12:00:00').getDay();if(dw===0)continue;
     const vs=o.veh.filter(v=>v.activo).slice(0,dw===6?2:3+(rnd()<.35?1:0));
@@ -575,11 +578,14 @@ function histEjemplo(o){
         const z=zDe(c.lat,c.lng),tf=o.tarifas.find(r=>r.zonaId===z.id&&r.tipoId===t.id)||{};
         const tar=Math.max(+tf.minimo||0,(+tf.fijo||0)+b*(+tf.porBulto||0)+kg*(+tf.porKg||0));
         const r=rnd(),est=r<.91?'Entregado':r<.95?'No entregado':'Reprogramado';
-        stops.push({pedId:'H-'+(++n),cli:c.nombre,dir:[c.dir,c.loc].filter(Boolean).join(', '),lat:c.lat,lng:c.lng,arr,tarde,bultos:b,kg,m3:+(b*.03).toFixed(2),frio:false,desde:c.desde,hasta:c.hasta,det:'',zona:z.nombre,tarifa:tar,estado:est})}
+        const real=arr+tarde+Math.round((r2()-.45)*18),hc=new Date(f+'T00:00:00');hc.setMinutes(Math.max(0,Math.round(real)));
+        const conf={id:0,hora:hc.toISOString(),motivo:MOT[est]?MOT[est][Math.floor(r2()*MOT[est].length)]:null,recibio:est==='Entregado'&&r2()<.8?['Recepción','Encargado','Depósito','Administración'][Math.floor(r2()*4)]:null,obs:null,foto:est==='Entregado',firma:est==='Entregado'&&r2()<.85,lat:null,lng:null};
+        stops.push({pedId:'H-'+(++n),cli:c.nombre,dir:[c.dir,c.loc].filter(Boolean).join(', '),lat:c.lat,lng:c.lng,arr,tarde,bultos:b,kg,m3:+(b*.03).toFixed(2),frio:false,desde:c.desde,hasta:c.hasta,det:'',zona:z.nombre,tarifa:tar,estado:est,conf})}
       tc+=hav(prev,d0)*1.3/vel*60*fac;
       const min=tc-toMin('07:30'),minB=min+(kmB-kmO)/vel*60*fac,cost=(km,mm)=>(+t.costoFijo||0)+km*(+t.costoKm||0)+mm/60*(+t.costoHora||0);
       out.push({id:'H-'+String(out.length+1).padStart(4,'0'),fecha:f,salida:'07:30',vehId:v.id,patente:v.patente,tipo:t.nombre,chofer:v.chofer||'',tel:v.tel||'',depo:d0.nombre,color:COLORS[o.veh.indexOf(v)%COLORS.length],stops,
         km:kmO,min,fin:tc,costo:cost(kmO,min),ingreso:stops.reduce((a,s)=>a+s.tarifa,0),kg:stops.reduce((a,s)=>a+s.kg,0),m3:stops.reduce((a,s)=>a+s.m3,0),real:false,geom:null,
+        novedades:r2()<.12?[{id:0,hora:new Date(f+'T'+String(9+Math.floor(r2()*5)).padStart(2,'0')+':'+String(Math.floor(r2()*60)).padStart(2,'0')+':00').toISOString(),tipo:NOVS[Math.floor(r2()*NOVS.length)],obs:'',parada:null}]:[],
         line:[[d0.lat,d0.lng]].concat(opt.map(c=>[c.lat,c.lng]),[[d0.lat,d0.lng]]),estado:'Entregado',kmBase:kmB,minBase:minB,costoBase:cost(kmB,minB),litros:kmO*(+t.consumo||consumoDef(t))/100,ejemplo:true})}
   }
   return out;
@@ -1076,7 +1082,7 @@ async function geolocalizar(i){
   save();renderCli();drawClientes(c,true);renderPed();refreshAll();
   $('#cstat').innerHTML=(c.geo==='ok'?'<b style="color:var(--greenT)">Validado.</b> ':c.geo==='revisar'?'<b style="color:var(--amberT)">Revisá:</b> ':'<b style="color:var(--redT)">No encontrado.</b> ')+h(c.geoMsg.replace(/\.?$/,'.'))+(c.geo==='revisar'?' Si el punto está bien, dejalo; si no, usá “Marcar”.':'');
 }
-function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'dir',l:'Domicilio (calle y número)'},{k:'loc',l:'Localidad'},{k:'prov',l:'Provincia',t:'sel',o:selProv},{k:'cp',l:'CP',c:'sh'},{k:'_g',l:'Ubicación y zona',ro:c=>geoTag(c)+(c.sinUbicar?'':'<br>'+h(zonaDe(c.lat,c.lng).nombre)+'<br><span title="Latitud, longitud">'+(+c.lat).toFixed(4)+', '+(+c.lng).toFixed(4)+'</span>')},{k:'desde',l:'Recibe desde',t:'time'},{k:'hasta',l:'Recibe hasta',t:'time'},{k:'descarga',l:'Min. extra',t:'num',c:'sh'},{k:'accesoMaxPbt',l:'PBT máx. acceso',t:'num'}],
+function renderCli(){grid($('#ctable'),S.cli,[{k:'nombre',l:'Cliente'},{k:'tel',l:'Teléfono contacto (WhatsApp)',c:'tx'},{k:'dir',l:'Domicilio (calle y número)'},{k:'loc',l:'Localidad'},{k:'prov',l:'Provincia',t:'sel',o:selProv},{k:'cp',l:'CP',c:'sh'},{k:'_g',l:'Ubicación y zona',ro:c=>geoTag(c)+(c.sinUbicar?'':'<br>'+h(zonaDe(c.lat,c.lng).nombre)+'<br><span title="Latitud, longitud">'+(+c.lat).toFixed(4)+', '+(+c.lng).toFixed(4)+'</span>')},{k:'desde',l:'Recibe desde',t:'time'},{k:'hasta',l:'Recibe hasta',t:'time'},{k:'descarga',l:'Min. extra',t:'num',c:'sh'},{k:'accesoMaxPbt',l:'PBT máx. acceso',t:'num'}],
   {extra:(c,i)=>`<button class="btn sm" data-geo="${i}">Geolocalizar</button> <button class="btn sm ${pickCli===i?'on':''}" data-pick="${i}">Marcar</button>`,
    after:(o,k)=>{if(o&&(k==='lat'||k==='lng')){delete o.sinUbicar;o.geo='manual';o.geoMsg='Coordenadas cargadas a mano'}
      if(o&&['dir','loc','prov','cp'].includes(k)&&o.geo){delete o.geo;o.geoMsg=''}
@@ -1157,14 +1163,15 @@ let vfil='7',vopen=null;
 const ESTST=['Pendiente','Entregado','No entregado','Reprogramado','Cancelado'];
 function renderViajes(){
   aplicarEntregas();const el=$('#vlist');
-  if(!S.viajes.length){el.innerHTML='<p class="empty">Todavía no confirmaste viajes. Armalos en “Armar viajes” y tocá “Confirmar viajes y crear hojas de ruta”.</p>';return}
+  pintarVivo();
+  if(!S.viajes.length){el.innerHTML='<p class="empty">Todavía no confirmaste viajes. Armalos en “Armar viajes” y tocá “Confirmar viajes y crear hojas de ruta”, o cargá uno a mano.</p><p><button class="btn sm" id="vman">+ Viaje manual</button></p>';return}
   const lim=vfil==='todos'?'':addDays(today(),-(+vfil));
   const rows=S.viajes.map((v,i)=>[v,i]).filter(([v])=>!lim||v.fecha>=lim).sort((a,b)=>String(b[0].fecha).localeCompare(String(a[0].fecha))||b[1]-a[1]);
-  const fil=`<div class="row" style="margin:0 0 10px"><label style="display:flex;gap:8px;align-items:center;white-space:nowrap">Mostrar<select id="vfil" style="margin:0">${[['7','Últimos 7 días y próximos'],['30','Últimos 30 días'],['90','Últimos 90 días'],['todos','Todos']].map(([k,l])=>`<option value="${k}" ${k===vfil?'selected':''}>${l}</option>`).join('')}</select></label><span class="status" style="margin:0">${rows.length} de ${S.viajes.length} viajes</span></div>`;
+  const fil=`<div class="row" style="margin:0 0 10px"><label style="display:flex;gap:8px;align-items:center;white-space:nowrap">Mostrar<select id="vfil" style="margin:0">${[['7','Últimos 7 días y próximos'],['30','Últimos 30 días'],['90','Últimos 90 días'],['todos','Todos']].map(([k,l])=>`<option value="${k}" ${k===vfil?'selected':''}>${l}</option>`).join('')}</select></label><span class="status" style="margin:0">${rows.length} de ${S.viajes.length} viajes</span><span style="flex:1"></span><button class="btn sm" id="vman">+ Viaje manual</button><button class="btn sm" id="vxls">Descargar Excel de entregas</button></div>`;
   if(!rows.length){el.innerHTML=fil+'<p class="empty">No hay viajes en este período.</p>';return}
-  el.innerHTML=fil+`<div class="scroll"><table><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Chofer</th><th>Entregas</th><th>Km</th><th>Horario</th><th>Costo</th><th>Tarifa</th><th>Margen</th><th>Estado</th><th></th></tr></thead><tbody>${rows.map(([v,i])=>{const late=v.stops.filter(s=>s.tarde>0.5).length,ok=v.stops.filter(s=>s.estado==='Entregado').length,mal=v.stops.filter(s=>s.estado==='No entregado'||s.estado==='Reprogramado').length;return `<tr><td style="white-space:nowrap"><span class="dot" style="background:${col(v.color)}"></span> <b>${h(v.id)}</b>${v.ejemplo?' <span class="tag warn">ejemplo</span>':''}${v.chofIni?'<br><small style="color:var(--mut)">Chofer en ruta desde '+h(new Date(v.chofIni).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}))+'</small>':v.chofEnv?'<br><small style="color:var(--mut)">Enviado al chofer</small>':''}</td><td style="white-space:nowrap">${h(fechaAR(v.fecha))}</td><td style="white-space:nowrap">${h(v.patente)}<br><small style="color:var(--mut)">${h(v.tipo)}</small></td><td><input class="tx" style="min-width:9em" data-vch="${i}" value="${h(v.chofer||'')}" aria-label="Chofer" placeholder="Chofer"><input class="tx" style="min-width:9em;margin-top:4px" data-vtel="${i}" value="${h(v.tel||'')}" aria-label="Teléfono" placeholder="Teléfono"></td><td style="white-space:nowrap">${ok} de ${v.stops.length} entregadas${mal?` <span class="tag late">${mal} con problema</span>`:''}${late?` <span class="tag warn">${late} tarde</span>`:''}<br><button class="btn sm" style="margin-top:4px" data-vent="${i}">${vopen===i?'Ocultar entregas':'Ver y marcar entregas'}</button></td><td style="white-space:nowrap">${n1(v.km)}${v.real?'':' *'}</td><td style="white-space:nowrap">${h(v.salida)} a ${hm(v.fin)}</td><td style="white-space:nowrap">${ars.format(v.costo)}</td><td style="white-space:nowrap">${ars.format(v.ingreso)}</td><td style="white-space:nowrap">${v.ingreso?Math.round((v.ingreso-v.costo)/v.ingreso*100):0}%</td>
-  <td><select data-vest="${i}" aria-label="Estado" style="min-width:8.5em">${['Planificado','En curso','Entregado','Cancelado'].map(s=>`<option ${s===v.estado?'selected':''}>${s}</option>`).join('')}</select></td>
-  <td><div style="display:flex;flex-wrap:wrap;gap:6px;min-width:230px">${hojaBtns(v.id)} <button class="btn sm" data-vver="${i}">Ver en mapa</button> <button class="btn sm" data-vcp="${i}">Copiar texto</button> <button class="x" data-vdel="${i}" aria-label="Eliminar viaje">×</button></div></td></tr>${vopen===i?`<tr class="lines"><td colspan="12"><table><thead><tr><th>#</th><th>Cliente</th><th>Dirección</th><th>Zona</th><th>Llega</th><th>Carga</th><th>Estado de la entrega</th></tr></thead><tbody>${v.stops.map((st,j)=>`<tr><td><b>${j+1}</b></td><td>${h(st.cli)}<br><small style="color:var(--mut)">${h(st.pedId)}</small></td><td>${h(st.dir)}</td><td>${h(st.zona||'')}</td><td style="white-space:nowrap">${hm(st.arr)}${st.tarde>0.5?' <span class="tag warn">tarde</span>':''}</td><td style="white-space:nowrap">${n0(st.bultos)} bultos · ${n0(st.kg)} kg</td><td><select data-sest="${i}:${j}" aria-label="Estado de la entrega" style="min-width:10em">${ESTST.map(e=>`<option ${e===(st.estado||'Pendiente')?'selected':''}>${e}</option>`).join('')}</select>${st.conf?`<br><small style="color:var(--mut)">Chofer ${h(new Date(st.conf.hora).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}))}${st.conf.motivo?' · '+h(st.conf.motivo):''}${st.conf.recibio?' · recibió '+h(st.conf.recibio):''}${st.conf.obs?' · '+h(st.conf.obs):''}${st.conf.lat!=null?` · <a href="https://www.google.com/maps/search/?api=1&query=${(+st.conf.lat).toFixed(5)},${(+st.conf.lng).toFixed(5)}" target="_blank" rel="noopener">dónde</a>`:''}</small>${st.conf.foto||st.conf.firma?` <button class="btn sm" data-cadj="${st.conf.id}">${st.conf.foto&&st.conf.firma?'Foto y firma':st.conf.foto?'Foto':'Firma'}</button>`:''}`:''}</td></tr>`).join('')}</tbody></table><p class="status" style="margin:6px 0 4px">El chofer lo marca desde la app Rutavia Chofer (botón “Enviar al chofer”) y se actualiza solo. También lo podés cambiar acá; alimenta los indicadores.</p></td></tr>`:''}`}).join('')}</tbody></table></div><p class="status" id="vstat"></p><p class="status">* km estimados en línea recta (el viaje se armó sin servicio de calles).</p>`;
+  el.innerHTML=fil+`<div class="scroll"><table><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Chofer</th><th>Entregas</th><th>Km</th><th>Horario</th><th>Costo</th><th>Tarifa</th><th>Margen</th><th>Estado</th><th></th></tr></thead><tbody>${rows.map(([v,i])=>{const late=v.stops.filter(s=>s.tarde>0.5).length,ok=v.stops.filter(s=>s.estado==='Entregado').length,mal=v.stops.filter(s=>s.estado==='No entregado'||s.estado==='Reprogramado').length;return `<tr><td style="white-space:nowrap"><span class="dot" style="background:${col(v.color)}"></span> <b>${h(v.id)}</b>${v.ejemplo?' <span class="tag warn">ejemplo</span>':''}${((v.novedades||[]).length&&['Demorado','Detenido'].includes(v.estado)?'<br><span class="tag late">'+h(v.novedades[v.novedades.length-1].tipo)+'</span>':'')+(v.chofFin?'<br><small style="color:var(--mut)">Chofer terminó '+h(new Date(v.chofFin).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}))+'</small>':'')+(v.chofFin?'':v.chofIni?'<br><small style="color:var(--mut)">Chofer en ruta desde '+h(new Date(v.chofIni).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}))+'</small>':v.chofEnv?'<br><small style="color:var(--mut)">Enviado al chofer</small>':'')}</td><td style="white-space:nowrap">${h(fechaAR(v.fecha))}</td><td style="white-space:nowrap">${h(v.patente)}<br><small style="color:var(--mut)">${h(v.tipo)}</small></td><td><input class="tx" style="min-width:9em" data-vch="${i}" value="${h(v.chofer||'')}" aria-label="Chofer" placeholder="Chofer"><input class="tx" style="min-width:9em;margin-top:4px" data-vtel="${i}" value="${h(v.tel||'')}" aria-label="Teléfono" placeholder="Teléfono"></td><td style="white-space:nowrap">${ok} de ${v.stops.length} entregadas${mal?` <span class="tag late">${mal} con problema</span>`:''}${late?` <span class="tag warn">${late} tarde</span>`:''}<br><button class="btn sm" style="margin-top:4px" data-vent="${i}">${vopen===i?'Ocultar entregas':'Ver y marcar entregas'}</button></td><td style="white-space:nowrap">${n1(v.km)}${v.real?'':' *'}</td><td style="white-space:nowrap">${h(v.salida)} a ${hm(v.fin)}</td><td style="white-space:nowrap">${ars.format(v.costo)}</td><td style="white-space:nowrap">${ars.format(v.ingreso)}</td><td style="white-space:nowrap">${v.ingreso?Math.round((v.ingreso-v.costo)/v.ingreso*100):0}%</td>
+  <td><select data-vest="${i}" aria-label="Estado" style="min-width:8.5em">${['Planificado','En curso','Demorado','Detenido','Entregado','Cancelado'].map(s=>`<option ${s===v.estado?'selected':''}>${s}</option>`).join('')}</select></td>
+  <td><div style="display:flex;flex-wrap:wrap;gap:6px;min-width:230px">${hojaBtns(v.id)} <button class="btn sm" data-vver="${i}">Ver en mapa</button> <button class="btn sm" data-vcp="${i}">Copiar texto</button> <button class="x" data-vdel="${i}" aria-label="Eliminar viaje">×</button></div></td></tr>${vopen===i?`<tr class="lines"><td colspan="12"><table><thead><tr><th>#</th><th>Cliente</th><th>Dirección</th><th>Zona</th><th>Llega</th><th>Carga</th><th>Estado de la entrega</th></tr></thead><tbody>${v.stops.map((st,j)=>`<tr><td><b>${j+1}</b></td><td>${h(st.cli)}<br><small style="color:var(--mut)">${h(st.pedId)}</small></td><td>${h(st.dir)}</td><td>${h(st.zona||'')}</td><td style="white-space:nowrap">${hm(st.arr)}${st.tarde>0.5?' <span class="tag warn">tarde</span>':''}</td><td style="white-space:nowrap">${n0(st.bultos)} bultos · ${n0(st.kg)} kg</td><td><select data-sest="${i}:${j}" aria-label="Estado de la entrega" style="min-width:10em">${ESTST.map(e=>`<option ${e===(st.estado||'Pendiente')?'selected':''}>${e}</option>`).join('')}</select>${st.conf?`<br><small style="color:var(--mut)">Chofer ${h(new Date(st.conf.hora).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}))}${st.conf.motivo?' · '+h(st.conf.motivo):''}${st.conf.recibio?' · recibió '+h(st.conf.recibio):''}${st.conf.obs?' · '+h(st.conf.obs):''}${st.conf.lat!=null?` · <a href="https://www.google.com/maps/search/?api=1&query=${(+st.conf.lat).toFixed(5)},${(+st.conf.lng).toFixed(5)}" target="_blank" rel="noopener">dónde</a>`:''}</small>${(st.conf.foto||st.conf.firma)&&st.conf.id&&window.__sb?` <button class="btn sm" data-cadj="${st.conf.id}">${st.conf.foto&&st.conf.firma?'Foto y firma':st.conf.foto?'Foto':'Firma'}</button>`:''}`:''}${st.aviso?`<br><small style="color:var(--mut)">Cliente avisado ${h(new Date(st.aviso).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}))}</small>`:''}${v.chofSeg&&v.chofSeg[st.pedId]?` <button class="btn sm" data-segcp="${h(CHOF_BASE()+'seguimiento.html#c='+v.chofSeg[st.pedId])}" data-segtel="${h(telCliente(st))}" data-segcli="${h(st.cli)}">Seguimiento para el cliente</button>`:''}</td></tr>`).join('')}</tbody></table>${(v.novedades||[]).length?`<p style="margin:8px 0 2px"><b>Novedades del chofer</b></p><ul style="margin:0 0 6px;padding-left:18px">${v.novedades.map(n=>`<li>${h(new Date(n.hora).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}))} · <b>${h(n.tipo)}</b>${n.parada!=null&&v.stops[n.parada]?' · parada '+(n.parada+1)+' ('+h(v.stops[n.parada].cli)+')':''}${n.obs?' · '+h(n.obs):''}</li>`).join('')}</ul>`:''}<p class="status" style="margin:6px 0 4px">El chofer lo marca desde la app Rutavia Chofer (botón “Enviar al chofer”) y se actualiza solo. También lo podés cambiar acá; alimenta los indicadores.</p></td></tr>`:''}`}).join('')}</tbody></table></div><p class="status" id="vstat"></p><p class="status">* km estimados en línea recta (el viaje se armó sin servicio de calles).</p>`;
 }
 $('#vlist').addEventListener('change',e=>{const t=e.target.dataset;if(e.target.id==='vfil'){vfil=e.target.value;vopen=null;renderViajes();return}
   if(t.sest!=null){const [a,b]=t.sest.split(':').map(Number);const st=S.viajes[a]&&S.viajes[a].stops[b];if(st){st.estado=e.target.value;save();renderViajes()}return}
@@ -1252,12 +1259,14 @@ function waNum(t){let d=String(t||'').replace(/\D/g,'');if(!d)return '';if(d.sta
    En la demo, el viaje viaja dentro del link y las confirmaciones quedan en el celular del chofer. */
 const CHOF_BASE=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'chofer/';
 function b64u(str){const u=new TextEncoder().encode(str);let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function telCliente(st){const p=byId(S.ped,st.pedId);const c=(p&&byId(S.cli,p.cliId))||S.cli.find(x=>x.nombre===st.cli);return (c&&c.tel)||''}
 function viajeParaChofer(v,conLinea){
-  const d=S.depos.find(x=>x.nombre===v.depo)||depoSel()||{};const r5=x=>Math.round(+x*1e5)/1e5;
+  const d=S.depos.find(x=>x.nombre===v.depo)||depoSel()||{};const r5=x=>Math.round(+x*1e5)/1e5;const t=tipoViaje(v);
   let line=null;if(conLinea){const g=Array.isArray(v.geom)&&v.geom.length?v.geom:(v.line||[]);const k=Math.max(1,Math.ceil(g.length/400));line=g.filter((p,i)=>i%k===0||i===g.length-1).map(p=>[r5(p[0]),r5(p[1])])}
   return {id:v.id,fecha:v.fecha,salida:v.salida,patente:v.patente,tipo:v.tipo,chofer:v.chofer||'',fin:v.fin,km:Math.round((+v.km||0)*10)/10,
+    vel:+t.velUrbana||22,minPar:Math.round((+t.minParada||5)+10),
     depo:{nombre:d.nombre||v.depo||'',lat:d.lat!=null?r5(d.lat):null,lng:d.lng!=null?r5(d.lng):null},line,
-    stops:v.stops.map(st=>({pedId:st.pedId,cli:st.cli,dir:st.dir,lat:r5(st.lat),lng:r5(st.lng),arr:Math.round(+st.arr||0),desde:st.desde||'',hasta:st.hasta||'',bultos:+st.bultos||0,kg:Math.round(+st.kg||0),frio:!!st.frio,det:conLinea?(st.det||''):''}))};
+    stops:v.stops.map(st=>({pedId:st.pedId,cli:st.cli,dir:st.dir,lat:r5(st.lat),lng:r5(st.lng),arr:Math.round(+st.arr||0),desde:st.desde||'',hasta:st.hasta||'',bultos:+st.bultos||0,kg:Math.round(+st.kg||0),frio:!!st.frio,tel:telCliente(st),det:conLinea?(st.det||''):''}))};
 }
 async function enviarChofer(v,status){
   const n=waNum(v.tel);
@@ -1267,7 +1276,7 @@ async function enviarChofer(v,status){
   try{
     if(window.__nube&&window.__sb){status&&(status.textContent='Preparando el link para el chofer…');
       const {data,error}=await window.__sb.rpc('publicar_viaje',{p_viaje_id:v.id,p_datos:viajeParaChofer(v,true)});
-      if(error)throw error;link=CHOF_BASE()+'#t='+data;v.chofEnv=new Date().toISOString();save()}
+      if(error)throw error;const tok=data&&typeof data==='object'?data.token:data;link=CHOF_BASE()+'#t='+tok;v.chofEnv=new Date().toISOString();if(data&&data.seg)v.chofSeg=data.seg;save()}
     else link=CHOF_BASE()+'#d='+b64u(JSON.stringify(Object.assign(viajeParaChofer(v,false),{empresa:'Demo Rutavia'})));
   }catch(err){if(w)w.close();const m=String(err&&err.message||'');
     status&&(status.textContent=/function|publicar_viaje|404|PGRST/i.test(m)?'Falta activar la app del chofer en la base (correr supabase/chofer.sql).':/vencida/i.test(m)?'Tu suscripción está vencida: no se pueden enviar viajes.':'No se pudo preparar el link: '+(m||'sin conexión')+'.');return}
@@ -1282,14 +1291,21 @@ async function enviarChofer(v,status){
 /* Confirmaciones del chofer: se traen de la nube y se aplican a las entregas de cada viaje.
    Se aplican en memoria (no hace falta guardar): cada vez que se cargan los datos se vuelven a aplicar. */
 const CHOF={ev:[],ult:0,t:null,trayendo:false};
+const NOV_DETIENE=['Accidente','Falla mecánica'],ACTIVOS=['Planificado','En curso','Demorado','Detenido'];
 function aplicarEntregas(){
   let cambio=false;
   for(const ev of CHOF.ev){const v=S.viajes.find(x=>x.id===ev.viaje);if(!v)continue;
+    if(ev.estado==='Novedad'){if(!Array.isArray(v.novedades))v.novedades=[];if(v.novedades.some(n=>n.id===ev.id))continue;
+      v.novedades.push({id:ev.id,hora:ev.hora,tipo:ev.motivo||'Novedad',obs:ev.obs||'',parada:ev.parada,lat:ev.lat,lng:ev.lng});cambio=true;
+      if(ACTIVOS.includes(v.estado))v.estado=ev.motivo==='Reanudé el viaje'?'En curso':NOV_DETIENE.includes(ev.motivo)?'Detenido':'Demorado';
+      if(CHOF.listo)toast('Novedad en '+v.id+(v.chofer?' ('+v.chofer+')':'')+': '+(ev.motivo||'')+(ev.obs?' · '+ev.obs:''));continue}
+    if(ev.estado==='Finalizado'){if(v.chofFin)continue;v.chofFin=ev.hora;cambio=true;if(ACTIVOS.includes(v.estado))v.estado='Entregado';continue}
     if(ev.parada==null){if(!v.chofIni){v.chofIni=ev.hora;cambio=true}if(v.estado==='Planificado'){v.estado='En curso';cambio=true}continue}
     const st=v.stops[ev.parada];if(!st||(ev.ped&&st.pedId!==ev.ped))continue;
+    if(ev.estado==='Llegando'){if(!st.aviso||st.aviso<ev.hora){st.aviso=ev.hora;cambio=true}continue}
     if((+st.confId||0)>=ev.id)continue;
     st.estado=ev.estado;st.confId=ev.id;st.conf={id:ev.id,hora:ev.hora,motivo:ev.motivo,recibio:ev.recibio,obs:ev.obs,foto:ev.foto,firma:ev.firma,lat:ev.lat,lng:ev.lng};cambio=true;
-    if(v.estado==='Planificado')v.estado='En curso';
+    if(['Planificado','Demorado'].includes(v.estado))v.estado='En curso';
     if(v.estado==='En curso'&&v.stops.every(x=>x.estado&&x.estado!=='Pendiente'))v.estado='Entregado'}
   return cambio;
 }
@@ -1297,7 +1313,8 @@ async function traerEntregas(){
   if(!window.__nube||!window.__sb||CHOF.trayendo)return;CHOF.trayendo=true;
   try{for(let k=0;k<20;k++){const {data,error}=await window.__sb.rpc('entregas_empresa',{p_desde_id:CHOF.ult});if(error||!Array.isArray(data))break;
       for(const ev of data){CHOF.ev.push(ev);CHOF.ult=Math.max(CHOF.ult,ev.id)}if(data.length<1000)break}
-    if(aplicarEntregas()){const act=(document.querySelector('.view.act')||{}).id;if(act==='v-viajes')renderViajes();else if(act==='v-tablero'||act==='v-kpi')renderDB()}}
+    const cambio=aplicarEntregas();CHOF.listo=true;await traerPosiciones();
+    if(cambio){const act=(document.querySelector('.view.act')||{}).id;if(act==='v-viajes')renderViajes();else if(act==='v-tablero'||act==='v-kpi')renderDB()}}
   catch(e){}finally{CHOF.trayendo=false}
 }
 setInterval(()=>{if(!document.hidden)traerEntregas()},45000);
@@ -1310,6 +1327,92 @@ async function verAdjuntos(id){
   $('#dlgIn .status').outerHTML=(data.foto?`<p><b>Foto</b></p><img src="${h(data.foto)}" alt="Foto de la entrega" style="max-width:100%;max-height:60vh;border-radius:8px">`:'<p class="status">Sin foto.</p>')+
     (data.firma?`<p><b>Firma</b></p><img src="${h(data.firma)}" alt="Firma de quien recibió" style="max-width:100%;background:#fff;border:1px solid var(--line);border-radius:8px">`:'');
 }
+/* ---------- Mapa en vivo (oficina) ---------- */
+const VIVO={pos:[],map:null,layer:null,rec:null,ok:false};
+async function traerPosiciones(){
+  if(!window.__nube||!window.__sb)return;
+  try{const {data,error}=await window.__sb.rpc('posiciones_empresa');if(!error&&Array.isArray(data)){VIVO.pos=data;pintarVivo()}}catch(e){}
+}
+const hace=d=>{const m=Math.round((Date.now()-new Date(d))/60000);return m<1?'recién':m<60?'hace '+m+' min':'hace '+Math.floor(m/60)+' h '+(m%60)+' min'};
+function pintarVivo(){
+  const box=$('#vivoBox');if(!box)return;
+  const act=window.__nube?S.viajes.filter(v=>v.chofEnv&&!v.chofFin&&['Planificado','En curso','Demorado','Detenido'].includes(v.estado)&&v.fecha>=addDays(today(),-1)&&v.fecha<=today()):[];
+  if(!act.length){if(VIVO.map){VIVO.map.remove();VIVO.map=null}box.innerHTML='';return}
+  if(!VIVO.map){box.innerHTML=`<div class="box" style="margin-bottom:14px"><h2 style="margin-top:0">En ruta ahora</h2><p class="status" style="margin:0 0 8px">Ubicación que manda la app del chofer cada minuto, mientras la tiene abierta. Se actualiza sola.</p><div class="row" style="align-items:stretch;gap:12px"><div id="vivoMap" style="flex:2 1 420px;height:360px;border-radius:10px;border:1px solid var(--line)"></div><div id="vivoList" style="flex:1 1 260px;max-height:360px;overflow:auto"></div></div></div>`;
+    VIVO.map=L.map($('#vivoMap'));baseTiles(VIVO.map);VIVO.layer=L.layerGroup().addTo(VIVO.map);VIVO.ok=false}
+  VIVO.layer.clearLayers();const pts=[];
+  const lis=act.map(v=>{const p=VIVO.pos.find(x=>x.viaje===v.id),c=col(v.color),ok=v.stops.filter(s=>s.estado&&s.estado!=='Pendiente').length;
+    v.stops.forEach((s,i)=>{const done=s.estado&&s.estado!=='Pendiente';L.marker([s.lat,s.lng],{icon:pinIcon(i+1,done?(s.estado==='Entregado'?'#2bc48a':s.estado==='No entregado'?'#e5484d':'#f2a33a'):v.color,'',done?18:22)}).bindPopup('<b>'+h(v.id)+' · '+(i+1)+'. '+h(s.cli)+'</b><br>'+h(s.estado||'Pendiente')).addTo(VIVO.layer);pts.push([s.lat,s.lng])});
+    if(p&&p.lat!=null){L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:34px;height:34px;background:${c};font-size:17px">🚚</div>`,iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:2000}).bindPopup(`<b>${h(v.patente)}</b> · ${h(v.chofer||'')}<br>${ok} de ${v.stops.length} paradas · ${hace(p.hora)}`).addTo(VIVO.layer);pts.push([p.lat,p.lng])}
+    const nv=(v.novedades||[]).slice(-1)[0];const viejo=p&&(Date.now()-new Date(p.hora))>15*60000;
+    return `<div style="border-top:1px solid var(--line);padding:8px 0"><span class="dot" style="background:${c}"></span> <b>${h(v.id)}</b> · ${h(v.patente)}<br><small>${h(v.chofer||'Sin chofer')} · ${ok} de ${v.stops.length} paradas · <b>${h(v.estado)}</b></small><br><small style="color:${!p||viejo?'var(--amberT)':'var(--mut)'}">${p?'Última señal '+hace(p.hora):v.chofIni?'Sin ubicación todavía':'Todavía no empezó'}</small>${nv&&['Demorado','Detenido'].includes(v.estado)?`<br><span class="tag late">${h(nv.tipo)}</span>`:''}<br><button class="btn sm" style="margin-top:4px" data-vrec="${h(v.id)}">Ver recorrido</button></div>`});
+  $('#vivoList').innerHTML=lis.join('');
+  if(VIVO.rec)VIVO.rec.addTo(VIVO.layer);
+  if(!VIVO.ok&&pts.length){VIVO.map.fitBounds(pts,{padding:[30,30],maxZoom:14});VIVO.ok=true}
+  setTimeout(()=>VIVO.map&&VIVO.map.invalidateSize(),50);
+}
+async function verRecorrido(id){
+  if(!window.__sb)return;const {data,error}=await window.__sb.rpc('recorrido_viaje',{p_viaje_id:id});
+  if(error||!Array.isArray(data)||data.length<2){toast('Todavía no hay recorrido registrado para '+id+'.');return}
+  VIVO.rec=L.polyline(data,{color:'#0e1b2e',weight:4,opacity:.8,dashArray:'6 6'});pintarVivo();VIVO.map.fitBounds(data,{padding:[30,30]});toast('Recorrido real de '+id+' (línea punteada).');
+}
+
+/* ---------- Excel de entregas y novedades ---------- */
+async function excelEntregas(){
+  const lim=vfil==='todos'?'':addDays(today(),-(+vfil));const vs=S.viajes.filter(v=>!lim||v.fecha>=lim).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.id).localeCompare(String(b.id)));
+  if(!vs.length){toast('No hay viajes en el período.');return}
+  const hh=d=>d?new Date(d).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+  const minDe=d=>{if(!d)return null;const x=new Date(d);return x.getHours()*60+x.getMinutes()};
+  try{await loadXlsx();const wb=new ExcelJS.Workbook();
+    const ws=wb.addWorksheet('Entregas');
+    ws.addRow(['Viaje','Fecha','Vehículo','Chofer','Estado del viaje','Parada','Pedido','Cliente','Dirección','Zona','Llegada estimada','Recibe desde','Recibe hasta','Estado de la entrega','Hora confirmada','Diferencia con lo estimado (min)','En horario del cliente','Motivo','Recibió','Observaciones','Foto','Firma','Cliente avisado','Latitud','Longitud','Bultos','Kg','Tarifa $']);
+    for(const v of vs)v.stops.forEach((st,i)=>{const c=st.conf||{},m=minDe(c.hora),dif=m!=null?Math.round(m-(+st.arr||0)):'',hasta=st.hasta?toMin(st.hasta):null;
+      ws.addRow([v.id,fechaAR(v.fecha),v.patente,v.chofer||'',v.estado||'',i+1,st.pedId||'',st.cli||'',st.dir||'',st.zona||'',hm(st.arr),st.desde||'',st.hasta||'',st.estado||'Pendiente',hh(c.hora),dif,m==null?'':(hasta==null||m<=hasta?'Sí':'No'),c.motivo||'',c.recibio||'',c.obs||'',c.foto?'Sí':'',c.firma?'Sí':'',hh(st.aviso),c.lat??'',c.lng??'',+st.bultos||0,Math.round(+st.kg||0),Math.round(+st.tarifa||0)])});
+    const wn=wb.addWorksheet('Novedades');wn.addRow(['Viaje','Fecha','Vehículo','Chofer','Hora','Novedad','Parada','Cliente','Detalle','Latitud','Longitud']);
+    for(const v of vs)for(const n of v.novedades||[])wn.addRow([v.id,fechaAR(v.fecha),v.patente,v.chofer||'',hh(n.hora),n.tipo,n.parada!=null?n.parada+1:'',n.parada!=null&&v.stops[n.parada]?v.stops[n.parada].cli:'',n.obs||'',n.lat??'',n.lng??'']);
+    for(const w of [ws,wn]){w.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};w.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0E1B2E'}};w.columns.forEach(c=>c.width=16);w.views=[{state:'frozen',ySplit:1}]}
+    const r=await bajar('rutavia-entregas-'+today()+'.xlsx',await wb.xlsx.writeBuffer(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');toast(r||'Excel descargado')}
+  catch(err){toast('No se pudo generar el Excel: '+(err.message||err))}
+}
+
+/* ---------- Viaje manual: paradas elegidas a mano, sin pedidos ni optimización por costo ---------- */
+function viajeManual(){
+  const cl=S.cli.filter(c=>!c.sinUbicar);
+  if(!S.veh.length||!cl.length){toast('Primero cargá vehículos y clientes ubicados en el mapa (podés importarlos desde Excel).');return}
+  const d=$('#dlg');
+  $('#dlgIn').innerHTML=`<button class="x2" data-cerrar aria-label="Cerrar">×</button><h2 id="dlgT">Viaje manual</h2>
+    <p class="status" style="margin:0 0 8px">Para mandar al chofer un recorrido sin armar pedidos. Elegí las paradas en el orden que quieras (o dejá que Rutavia las ordene por cercanía). Si una dirección no está, cargala antes en Clientes o importala desde Excel.</p>
+    <div style="display:grid;gap:8px">
+      <label>Vehículo y chofer<select id="mVeh">${S.veh.map(v=>`<option value="${h(v.id)}">${h(v.patente)} · ${h(tipoDe(v).nombre||'')}${v.chofer?' · '+h(v.chofer):''}</option>`).join('')}</select></label>
+      <div class="row"><label>Fecha<input type="date" id="mFec" value="${h(S.cfg.fecha||today())}"></label><label>Salida<input type="time" id="mSal" value="${h(S.cfg.salida||'07:30')}"></label><label>Desde<select id="mDep">${S.depos.map(x=>`<option value="${h(x.id)}" ${x.id===S.cfg.depoId?'selected':''}>${h(x.nombre)}</option>`).join('')}</select></label></div>
+      <label>Buscar cliente<input id="mBus" placeholder="Nombre, calle o localidad" autocomplete="off"></label>
+      <div id="mList" style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px"></div>
+      <p class="status" id="mSel" style="margin:0"></p>
+      <label class="chk"><input type="checkbox" id="mOrd" checked> <span>Ordenar por cercanía (si no, va en el orden en que las elegiste)</span></label>
+      <button class="btn pri" id="mOk">Crear viaje</button></div>`;
+  if(!d.open)d.showModal();
+  const sel=[];
+  const pintar=()=>{const q=$('#mBus').value.trim().toLowerCase();
+    $('#mList').innerHTML=cl.filter(c=>!q||[c.nombre,c.dir,c.loc].join(' ').toLowerCase().includes(q)).slice(0,200).map(c=>`<label class="chk" style="padding:4px 0"><input type="checkbox" data-mcli="${h(c.id)}" ${sel.includes(c.id)?'checked':''}> <span>${sel.includes(c.id)?'<b>'+(sel.indexOf(c.id)+1)+'.</b> ':''}${h(c.nombre)} <small style="color:var(--mut)">${h([c.dir,c.loc].filter(Boolean).join(', '))}</small></span></label>`).join('')||'<p class="status">Sin resultados.</p>';
+    $('#mSel').textContent=sel.length?sel.length+' paradas elegidas':'Elegí al menos una parada.'};
+  pintar();$('#mBus').oninput=pintar;
+  $('#mList').onchange=e=>{const id=e.target.dataset.mcli;if(!id)return;const i=sel.indexOf(id);if(e.target.checked&&i<0)sel.push(id);if(!e.target.checked&&i>=0)sel.splice(i,1);pintar()};
+  $('#mOk').onclick=()=>{
+    if(!sel.length){$('#mSel').textContent='Elegí al menos una parada.';return}
+    const ve=byId(S.veh,$('#mVeh').value),t=tipoDe(ve),dep=byId(S.depos,$('#mDep').value)||depoSel();
+    let cs=sel.map(id=>byId(S.cli,id)).filter(Boolean);
+    if($('#mOrd').checked){const rest=cs.slice(),r=[];let cur=dep;while(rest.length){let bi=0,bd=1e9;rest.forEach((p,i)=>{const x=hav(cur,p);if(x<bd){bd=x;bi=i}});cur=rest.splice(bi,1)[0];r.push(cur)}cs=r}
+    const vel=+t.velUrbana||22;let tc=toMin($('#mSal').value||'07:30'),prev=dep,km=0;const n=S.viajes.filter(v=>/^M-/.test(v.id)).length+1,id='M-'+String(n).padStart(3,'0');
+    const stops=cs.map((c,i)=>{const k=hav(prev,c)*1.3;km+=k;tc+=k/vel*60;const arr=tc,w0=toMin(c.desde||'00:00'),w1=toMin(c.hasta||'23:59');tc=Math.max(arr,w0)+(+t.minParada||5)+(+c.descarga||10);prev=c;
+      const z=zonaDe(c.lat,c.lng);return {zona:z?z.nombre:'',tarifa:0,estado:'Pendiente',pedId:id+'-'+(i+1),cli:c.nombre,dir:dirCompleta(c),lat:c.lat,lng:c.lng,arr,tarde:Math.max(0,arr-w1),bultos:0,kg:0,m3:0,frio:false,desde:c.desde,hasta:c.hasta,det:''}});
+    const kv=hav(prev,dep)*1.3;km+=kv;tc+=kv/vel*60;const min=tc-toMin($('#mSal').value||'07:30');
+    const costo=(+t.costoFijo||0)+km*(+t.costoKm||0)+min/60*(+t.costoHora||0);
+    S.viajes.push({id,fecha:$('#mFec').value||today(),salida:$('#mSal').value||'07:30',vehId:ve.id,patente:ve.patente,tipo:t.nombre||'',chofer:ve.chofer||'',tel:ve.tel||'',depo:dep.nombre,color:COLORS[S.veh.indexOf(ve)%COLORS.length],stops,km,min,fin:tc,costo,ingreso:0,kg:0,m3:0,real:false,geom:null,
+      line:[[dep.lat,dep.lng]].concat(cs.map(c=>[c.lat,c.lng]),[[dep.lat,dep.lng]]),estado:'Planificado',kmBase:km,minBase:min,costoBase:costo,litros:km*(+t.consumo||consumoDef(t))/100,manual:true});
+    save();d.close();vfil='todos';renderViajes();toast('Viaje '+id+' creado. Tocá “Enviar al chofer” para mandárselo.');
+  };
+}
+
 function hojaBtns(id){return `<button class="btn sm pri" data-hpdf="${h(id)}">Hoja de ruta PDF</button> <button class="btn sm" data-hwa="${h(id)}">Enviar al chofer</button>`}
 document.addEventListener('click',e=>{const d=e.target.dataset||{};
   const st=e.target.closest('.trip,.box,td')?.querySelector('.hst')||$('#vstat');
@@ -1318,6 +1421,13 @@ document.addEventListener('click',e=>{const d=e.target.dataset||{};
   if(d.hwa){const v=S.viajes.find(x=>x.id===d.hwa);if(v)enviarChofer(v,st);return}
   if(d.chcp){navigator.clipboard.writeText(d.chcp).then(()=>toast('Link copiado'),()=>toast('No se pudo copiar'));return}
   if(d.cadj){verAdjuntos(+d.cadj);return}
+  if(d.segcp){const txt=`Hola${d.segcli?' '+d.segcli:''}. Podés seguir tu entrega acá: ${d.segcp}`;
+    if(e.target.closest('#vlist')){const n=waNum(d.segtel);const a=document.createElement('a');a.href='https://wa.me/'+n+'?text='+encodeURIComponent(txt);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+      navigator.clipboard&&navigator.clipboard.writeText(d.segcp).catch(()=>{});toast(n?'Se abrió WhatsApp con el link de seguimiento (también quedó copiado).':'Link de seguimiento copiado. El cliente no tiene teléfono cargado: elegí el contacto en WhatsApp.')}return}
+  if(e.target.id==='vxls'){excelEntregas();return}
+  if(e.target.id==='vman'){viajeManual();return}
+  if(d.vrec){verRecorrido(d.vrec);return}
+  if(e.target.closest('#dlg [data-cerrar]')){const g=$('#dlg');if(g.open)g.close();return}
 });
 
 /* ---------- Datos ---------- */
@@ -1391,7 +1501,7 @@ const IMP={
     ref:{zonaId:v=>{const z=S.zonas.find(x=>norm(x.nombre)===norm(v)||x.id===v);return z?z.id:null},tipoId:v=>{const t=S.tipos.find(x=>norm(x.nombre)===norm(v)||x.id===v);return t?t.id:null}},refMsg:{zonaId:'zona inexistente',tipoId:'tipo de vehículo inexistente'},
     kf:o=>o.zonaId+'|'+o.tipoId,find:o=>S.tarifas.find(r=>r.zonaId===o.zonaId&&r.tipoId===o.tipoId),
     after:()=>{renderTar();renderPed();refreshAll()}},
-  cli:{t:'clientes',key:'nombre',list:()=>S.cli,cols:[['nombre','Cliente','t',1,['razonsocial','nombre']],['dir','Domicilio','t',0,['domicilio','direccion','calleynumero','calle']],['loc','Localidad','t',0,['localidad','ciudad','barrio','partido']],['prov','Provincia','t',0,['provincia']],['cp','CP','t',0,['cp','codigopostal','cpa']],['lat','Latitud','n',0,['lat']],['lng','Longitud','n',0,['lng','lon','long']],['desde','Recibe desde','h',0,['desde','ventanadesde','horadesde']],['hasta','Recibe hasta','h',0,['hasta','ventanahasta','horahasta']],['descarga','Min. extra en cliente','n',0,['descarga','mindescarga','minutosdedescarga']],['accesoMaxPbt','Acceso PBT máx','n',0,['accesopbt','pbtmax','accesomaxpbt']]],
+  cli:{t:'clientes',key:'nombre',list:()=>S.cli,cols:[['nombre','Cliente','t',1,['razonsocial','nombre']],['tel','Teléfono contacto','t',0,['telefono','celular','whatsapp','contacto','telefonocontacto']],['dir','Domicilio','t',0,['domicilio','direccion','calleynumero','calle']],['loc','Localidad','t',0,['localidad','ciudad','barrio','partido']],['prov','Provincia','t',0,['provincia']],['cp','CP','t',0,['cp','codigopostal','cpa']],['lat','Latitud','n',0,['lat']],['lng','Longitud','n',0,['lng','lon','long']],['desde','Recibe desde','h',0,['desde','ventanadesde','horadesde']],['hasta','Recibe hasta','h',0,['hasta','ventanahasta','horahasta']],['descarga','Min. extra en cliente','n',0,['descarga','mindescarga','minutosdedescarga']],['accesoMaxPbt','Acceso PBT máx','n',0,['accesopbt','pbtmax','accesomaxpbt']]],
     nuevo:()=>({id:uid('C'),nombre:'',dir:'',loc:'',prov:'',cp:'',lat:null,lng:null,desde:'08:00',hasta:'18:00',descarga:10,accesoMaxPbt:0}),after:()=>geoPendientes('cli')},
   bul:{t:'bultos',key:'nombre',list:()=>S.bul,cols:[['nombre','Bulto','t',1,['nombre','tipodebulto']],['taraKg','Tara kg','n',0,['tara']],['m3','Volumen m3','n',0,['m3','volumen']]],
     nuevo:()=>({id:uid('B'),nombre:'',taraKg:0,m3:0.02}),after:()=>{renderBul();renderArt();renderPed();refreshAll()}},
@@ -1510,7 +1620,7 @@ function dbViajes(){const lim=DB.per==='todos'?'':addDays(today(),-(+DB.per)),ho
 function tipoViaje(v){const ve=byId(S.veh,v.vehId);return (ve&&byId(S.tipos,ve.tipoId))||S.tipos.find(t=>t.nombre===v.tipo)||{}}
 function dbCalc(vs){
   const pl=+S.cfg.precioLitro||0;
-  const R={viajes:0,km:0,kmB:0,min:0,minB:0,costo:0,costoB:0,ingreso:0,litros:0,litrosB:0,comb:0,otrosKm:0,chofer:0,fijo:0,kg:0,cap:0,ent:0,enHora:0,stops:0,est:{},dias:{},veh:{},zona:{},sinBase:0,ejemplo:false};
+  const R={viajes:0,km:0,kmB:0,min:0,minB:0,costo:0,costoB:0,ingreso:0,litros:0,litrosB:0,comb:0,otrosKm:0,chofer:0,fijo:0,kg:0,cap:0,ent:0,enHora:0,stops:0,est:{},dias:{},veh:{},zona:{},sinBase:0,ejemplo:false,chof:{},mot:{},nov:{},conf:0,confOk:0,dif:0,foto:0};
   for(const v of vs){
     if(v.ejemplo)R.ejemplo=true;
     if(v.estado==='Cancelado'){R.est.Cancelado=(R.est.Cancelado||0)+v.stops.length;continue}
@@ -1525,6 +1635,13 @@ function dbCalc(vs){
     const kv=v.vehId||v.patente,vv=R.veh[kv]||(R.veh[kv]={pat:v.patente,tipo:v.tipo,viajes:0,km:0,kmB:0,costo:0,costoB:0,ingreso:0,ent:0,stops:0,kg:0,cap:0});
     vv.viajes++;vv.km+=km;vv.kmB+=kmB;vv.costo+=c;vv.costoB+=cB;vv.ingreso+=+v.ingreso||0;vv.stops+=v.stops.length;vv.kg+=+v.kg||0;vv.cap+=+t.capKg||0;
     const fin=v.estado==='Entregado';
+    const kc2=(v.chofer||'Sin chofer').trim()||'Sin chofer',cc=R.chof[kc2]||(R.chof[kc2]={viajes:0,stops:0,ent:0,noent:0,rep:0,km:0,costo:0,ingreso:0,conf:0,confOk:0,dif:0,foto:0,nov:0,min:0});
+    cc.viajes++;cc.stops+=v.stops.length;cc.km+=km;cc.costo+=c;cc.ingreso+=+v.ingreso||0;cc.nov+=(v.novedades||[]).length;cc.min+=mn;
+    for(const n of v.novedades||[])R.nov[n.tipo]=(R.nov[n.tipo]||0)+1;
+    for(const st of v.stops){if(st.estado==='Entregado')cc.ent++;else if(st.estado==='No entregado')cc.noent++;else if(st.estado==='Reprogramado')cc.rep++;
+      if((st.estado==='No entregado'||st.estado==='Reprogramado')){const mk=(st.conf&&st.conf.motivo)||'Sin motivo cargado';R.mot[mk]=(R.mot[mk]||0)+1}
+      if(st.conf&&st.conf.hora){const x=new Date(st.conf.hora),m=x.getHours()*60+x.getMinutes(),lim=st.hasta?toMin(st.hasta):(+st.arr||0)+30,okh=m<=lim;
+        cc.conf++;R.conf++;if(okh){cc.confOk++;R.confOk++}cc.dif+=m-(+st.arr||0);R.dif+=m-(+st.arr||0);if(st.conf.foto||st.conf.firma){cc.foto++;R.foto++}}}
     for(const st of v.stops){let e=st.estado||'Pendiente';if(e==='Pendiente')e='Programado';R.est[e]=(R.est[e]||0)+1;R.stops++;
       if(e==='Entregado'){R.ent++;d.ent++;vv.ent++}if(!(st.tarde>0.5))R.enHora++;
       const zn=st.zona||'Sin zona',z=R.zona[zn]||(R.zona[zn]={ent:0,tar:0});z.ent++;z.tar+=+st.tarifa||0}
@@ -1621,6 +1738,13 @@ function renderDB(){
   <div class="g2">
     <div class="card"><h3>Entregas y facturación por zona</h3><p class="cs">Cantidad de entregas y tarifa cobrada en cada zona.</p>${hbars(zonas.map(([z,o])=>[z,o.ent,'var(--green)',n0(o.ent)+' · '+mny(o.tar)]),zMax)}</div>
     <div class="card"><h3>Por vehículo</h3><div class="scroll"><table class="ft rt"><thead><tr><th>Vehículo</th><th class="r">Viajes</th><th class="r">Entregas</th><th class="r">Km</th><th class="r">Ocupación</th><th class="r">Margen</th></tr></thead><tbody>${vehRows.map(v=>`<tr><td><b>${h(v.pat)}</b> <small style="color:var(--mut)">${h(v.tipo)}</small></td><td class="r">${n0(v.viajes)}</td><td class="r">${n0(v.ent)} de ${n0(v.stops)}</td><td class="r">${n0(v.km)}</td><td class="r">${pct(v.kg,v.cap)}%</td><td class="r">${pct(v.ingreso-v.costo,v.ingreso)}%</td></tr>`).join('')}</tbody></table></div></div>
+  </div>
+  <div class="card"><h3>Por chofer</h3><p class="cs">${R.conf?`Con lo que confirman desde la app Rutavia Chofer: ${pct(R.confOk,R.conf)}% de las entregas confirmadas llegó en el horario del cliente, con ${R.dif/R.conf>=0?n0(R.dif/R.conf)+' min de atraso':n0(-R.dif/R.conf)+' min de adelanto'} promedio contra lo estimado, y ${pct(R.foto,R.conf)}% tiene foto o firma.`:'Cuando los choferes confirmen desde la app Rutavia Chofer, acá vas a ver la puntualidad real de cada uno.'}</p><div class="scroll"><table class="ft rt"><thead><tr><th>Chofer</th><th class="r">Viajes</th><th class="r">Entregas</th><th class="r" title="Entregadas sobre programadas">Entregadas</th><th class="r" title="No entregadas">No entr.</th><th class="r" title="Reprogramadas">Reprog.</th><th class="r" title="Confirmadas dentro del horario del cliente">Puntualidad</th><th class="r" title="Diferencia promedio entre la hora confirmada y la estimada">Atraso</th><th class="r" title="Entregas con foto o firma">Foto/firma</th><th class="r">Novedades</th><th class="r">Km</th><th class="r">$ por entrega</th><th class="r">Margen</th></tr></thead><tbody>
+    ${Object.entries(R.chof).sort((a,b)=>b[1].stops-a[1].stops).map(([nm,o])=>`<tr><td><b>${h(nm)}</b></td><td class="r">${n0(o.viajes)}</td><td class="r">${n0(o.stops)}</td><td class="r">${pct(o.ent,o.stops)}%</td><td class="r">${n0(o.noent)}</td><td class="r">${n0(o.rep)}</td><td class="r">${o.conf?pct(o.confOk,o.conf)+'%':'—'}</td><td class="r">${o.conf?n0(o.dif/o.conf)+' min':'—'}</td><td class="r">${o.conf?pct(o.foto,o.conf)+'%':'—'}</td><td class="r">${n0(o.nov)}</td><td class="r">${n0(o.km)}</td><td class="r">${ars.format(o.stops?o.costo/o.stops:0)}</td><td class="r">${pct(o.ingreso-o.costo,o.ingreso)}%</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="g2">
+    <div class="card"><h3>Motivos de no entrega y reprogramación</h3><p class="cs">Lo que carga el chofer al no poder entregar.</p>${(()=>{const m=Object.entries(R.mot).sort((a,b)=>b[1]-a[1]),mx=Math.max(0,...m.map(x=>x[1]));return m.length?hbars(m.map(([l,v])=>[l,v,'var(--red)',n0(v)]),mx):'<p class="empty">Sin entregas fallidas en el período.</p>'})()}</div>
+    <div class="card"><h3>Novedades en ruta</h3><p class="cs">Demoras, cortes, fallas y otros avisos del chofer.</p>${(()=>{const m=Object.entries(R.nov).sort((a,b)=>b[1]-a[1]),mx=Math.max(0,...m.map(x=>x[1]));return m.length?hbars(m.map(([l,v])=>[l,v,'var(--amber)',n0(v)]),mx):'<p class="empty">Sin novedades en el período.</p>'})()}</div>
   </div>
   <div class="card"><h3>Datos por ruta</h3><p class="cs">${rutas.length>MOST?`Se muestran las ${MOST} más recientes de ${rutas.length}. El reporte de Excel trae todas.`:`${rutas.length} rutas en el período.`}</p><div class="scroll"><table class="ft rt"><thead><tr><th>Viaje</th><th>Fecha</th><th>Vehículo</th><th>Chofer</th><th class="r">Entregas</th><th class="r">Km</th><th class="r">Ahorro km</th><th class="r">Horas</th><th class="r">Ocupación</th><th class="r">En horario</th><th class="r">Costo</th><th class="r">Tarifa</th><th class="r">Margen</th><th>Estado</th></tr></thead><tbody>
     ${rutas.slice(0,MOST).map(v=>{const t=tipoViaje(v),ok=v.stops.filter(s=>s.estado==='Entregado').length,eh=v.stops.filter(s=>!(s.tarde>0.5)).length,kb=v.kmBase!=null?+v.kmBase:+v.km;return `<tr><td><span class="est" style="background:${col(v.color)}"></span><b>${h(v.id)}</b></td><td>${h(fechaAR(v.fecha))}</td><td>${h(v.patente)}</td><td>${h(v.chofer||'—')}</td><td class="r">${ok} de ${v.stops.length}</td><td class="r">${n1(v.km)}</td><td class="r">${n1(kb-v.km)}</td><td class="r">${n1(v.min/60)}</td><td class="r">${pct(v.kg,+t.capKg||0)}%</td><td class="r">${pct(eh,v.stops.length)}%</td><td class="r">${ars.format(v.costo)}</td><td class="r">${ars.format(v.ingreso)}</td><td class="r">${pct(v.ingreso-v.costo,v.ingreso)}%</td><td>${h(v.estado||'')}</td></tr>`}).join('')}
