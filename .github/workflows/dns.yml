@@ -11,5 +11,5 @@ jobs:
           echo "== NS"; dig +short NS rutavia.com.ar
           echo "== A"; dig +short A rutavia.com.ar
           echo "== www"; dig +short CNAME www.rutavia.com.ar
-          echo "== HTTP"; curl -sI -m 15 https://rutavia.com.ar/ | head -1 || true
+          echo "== HTTP"; echo "rc=$?"; curl -sIv -m 15 https://rutavia.com.ar/ 2>&1 | grep -E "HTTP/|SSL|error|alert" | head -5 || true
           echo "== HTTPS ruteador"; curl -sI -m 15 https://rutavia.com.ar/rutavia-ruteador/ | head -1 || true
