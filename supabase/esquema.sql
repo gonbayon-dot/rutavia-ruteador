@@ -2,6 +2,7 @@
 -- Pegar completo en Supabase › SQL Editor › New query › Run. Se puede volver a correr sin romper nada.
 -- Seguridad: los usuarios solo leen los datos de su empresa y solo pueden escribirlos con la suscripción
 -- (o la prueba) vigente. El plan, la prueba y el vencimiento solo los cambia el administrador.
+-- Para la app del chofer, correr además supabase/chofer.sql.
 
 create extension if not exists pgcrypto with schema extensions;
 drop function if exists public.invitar(text);

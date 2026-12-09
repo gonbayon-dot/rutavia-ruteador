@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://maps.geoapify.com; connect-src 'self' https://cloudflareinsights.com https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1b2e">
+<title>Rutavia Chofer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--navy:#0e1b2e;--navy2:#13253d;--cyan:#22c7f0;--cyanT:#0a7fa0;--green:#2bc48a;--greenT:#127a55;--amber:#f2a33a;--amberT:#9a5a00;--red:#e5484d;--redT:#b3261e;
+  --bg:#f3f6f9;--card:#fff;--ink:#0e1b2e;--mut:#5a6878;--line:#d6dee6;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.35;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:1000}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.06em;font-size:14px;color:#9fb0c4}
+.brand b{color:#fff}.brand img{width:22px;height:22px;border-radius:5px}
+.vt{font-size:20px;font-weight:700;margin:6px 0 2px}
+.vs{color:#c4d1df;font-size:14px}
+.bar{height:8px;border-radius:4px;background:#2a3d57;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.prog{font-size:14px;color:#c4d1df;margin-top:4px;display:flex;justify-content:space-between}
+.tabs{display:flex;gap:6px;margin-top:10px}.tabs button{flex:1;border:0;border-radius:8px;padding:9px;background:#22354f;color:#fff;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--cyan);color:var(--navy)}
+main{padding:12px 12px calc(24px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.aviso{border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:15px}
+.aviso.warn{background:#fff4e0;color:#6b3f00;border:1px solid #f2c27a}.aviso.info{background:#e3f6fc;color:#064e63;border:1px solid #9ad9ec}.aviso.err{background:#fdeaea;color:#7a1712;border:1px solid #f0a5a2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:12px 14px;font-weight:600;min-height:48px;text-decoration:none}
+.btn.pri{background:var(--cyan);border-color:var(--cyan);color:var(--navy)}
+.btn.ok{background:var(--green);border-color:var(--green);color:#06301f}
+.btn.big{width:100%;font-size:19px;min-height:58px}
+.btn.sm{min-height:38px;padding:7px 10px;font-size:15px}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.stop.next{border:2px solid var(--cyan);box-shadow:0 2px 10px rgba(14,27,46,.08)}
+.stop.done{opacity:.8}
+.sh{display:flex;gap:10px;align-items:flex-start}
+.num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.done .num{background:var(--green);color:#06301f}.bad .num{background:var(--red)}.rep .num{background:var(--amber);color:#3d2400}
+.cli{font-weight:700;font-size:18px}.dir{color:var(--mut);font-size:15px}
+.meta{font-size:14px;color:var(--mut);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.tag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:13px;font-weight:700}
+.t-ok{background:#d8f5e8;color:var(--greenT)}.t-bad{background:#fdeaea;color:var(--redT)}.t-rep{background:#fff1d9;color:var(--amberT)}.t-frio{background:#e3f6fc;color:var(--cyanT)}.t-pend{background:#eef2f6;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts .btn{flex:1 1 30%}
+.acts .btn.pri{flex-basis:100%}
+.det{font-size:14px;margin-top:6px}
+.res{font-size:14px;margin-top:8px;color:var(--mut)}
+#mapa{height:calc(100vh - 210px);height:calc(100dvh - 210px);border-radius:12px;border:1px solid var(--line);background:#dfe6ec}
+.pin{border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.fin{text-align:center;padding:18px 10px}.fin h2{margin:6px 0}
+/* Hoja de confirmación */
+dialog{border:0;padding:0;width:100%;max-width:640px;max-height:100%;height:100%;margin:0 auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(14,27,46,.5)}
+.dh{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+.dh b{font-size:18px}.dh button{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:4px 8px}
+.db{padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+.seg{display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 14px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:14px;font-size:18px;font-weight:700;text-align:left}
+.seg button[aria-pressed=true][data-e="Entregado"]{border-color:var(--green);background:#e4f8ef}
+.seg button[aria-pressed=true][data-e="No entregado"]{border-color:var(--red);background:#fdeeee}
+.seg button[aria-pressed=true][data-e="Reprogramado"]{border-color:var(--amber);background:#fff4e2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.chips button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:9px 13px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+label.f{display:block;font-weight:600;margin:4px 0 12px}
+label.f input,label.f textarea{display:block;width:100%;margin-top:5px;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.lbl{font-weight:600;margin:4px 0}
+#firma{display:block;width:100%;height:170px;background:#fff;border:1px dashed #8a9aab;border-radius:10px;touch-action:none}
+.fotoPrev{display:block;max-width:100%;max-height:220px;border-radius:10px;margin:8px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.err{color:var(--redT);font-weight:600;min-height:1.2em}
+.vacio{text-align:center;padding:40px 16px}.vacio h1{font-size:22px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 16px;border-radius:10px;font-size:15px;z-index:3000;max-width:92vw;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+small.pie{display:block;text-align:center;color:var(--mut);font-size:13px;margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icono-192.png" alt=""> <span><b>RUTAVIA</b> CHOFER</span><span id="emp" style="margin-left:auto;font-weight:600;letter-spacing:0;color:#c4d1df"></span></div>
+  <div id="cab"></div>
+</header>
+<main id="app"><div class="vacio"><p>Cargando el viaje…</p></div></main>
+<dialog id="dlg" aria-labelledby="dlgT"><div id="dlgIn"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="../config.js"></script>
+<script src="../vendor/leaflet-1.9.4.js"></script>
+<script>
+'use strict';
+/* Rutavia Chofer: el chofer abre el link del viaje (sin cuenta), sigue las paradas y confirma cada entrega.
+   Link real:  .../chofer/#t=TOKEN   (lee y escribe en Supabase con funciones públicas que validan el token)
+   Link demo:  .../chofer/#d=DATOS   (viaje dentro del link; las confirmaciones quedan solo en el celular) */
+const CFG=window.RUTAVIA_CONFIG||{};
+const $=s=>document.querySelector(s);
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>{if(m==null||isNaN(m))return '';m=Math.round(+m);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const fechaAR=f=>String(f||'').split('-').reverse().join('/');
+const hora=d=>d?new Date(d).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+const n0=x=>Math.round(+x||0).toLocaleString('es-AR');
+const MOTIVOS={'No entregado':['Cerrado','Cliente ausente','Rechazó la mercadería','Dirección incorrecta','Sin acceso o sin lugar para estacionar','Mercadería dañada','Otro'],
+  'Reprogramado':['Lo pidió el cliente','No llegué a tiempo','Fuera de horario de recepción','Falta mercadería','Otro']};
+
+function leerHash(){const p=new URLSearchParams(location.hash.slice(1));return {t:p.get('t'),d:p.get('d')}}
+function b64uDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
+
+const H=leerHash();
+const DEMO=!H.t&&!!H.d;
+const ID=H.t||(H.d?'demo-'+H.d.length+'-'+H.d.slice(-12):'');
+const KEY='rutavia-chofer:'+ID;
+/* Estado local: viaje, último estado conocido de cada parada y cola de envíos pendientes. */
+let E={viaje:null,empresa:'',estados:{},iniciado:null,cola:[],expira:null};
+let vista='lista',mapa=null,capa=null,enviando=false,bloqueo='',online=navigator.onLine;
+
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){toast('El celular no tiene más espacio. Las fotos pendientes pueden perderse: buscá señal para enviarlas.')}}
+function cargarLocal(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.viaje)E=Object.assign(E,x)}catch(e){}}
+let tT=null;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tT);tT=setTimeout(()=>e.hidden=true,4200)}
+
+/* ---------- Servidor ---------- */
+async function rpc(fn,args){
+  const r=await fetch(String(CFG.supabaseUrl).replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey},body:JSON.stringify(args)});
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok){const e=new Error((j&&j.message)||('HTTP '+r.status));e.status=r.status;e.code=j&&j.code;throw e}
+  return j;
+}
+const esRed=e=>!e.status||e.status>=500||e.status===408||e.status===429;
+function linkMalo(e){return e&&(e.code==='P0010'||e.code==='P0011')}
+
+async function traerViaje(){
+  if(DEMO||!H.t)return;
+  try{const r=await rpc('viaje_chofer',{p_token:H.t});
+    E.viaje=r.viaje;E.empresa=r.empresa||'';E.expira=r.expira;
+    // El servidor manda el último estado de cada parada; lo pendiente en la cola del celular tiene prioridad.
+    const pend=new Set(E.cola.map(c=>String(c.p_parada)));
+    for(const s of r.estados||[]){const k=s.parada==null?'ini':String(s.parada);if(pend.has(k==='ini'?'null':k))continue;
+      if(k==='ini'){E.iniciado=E.iniciado||s.hora;continue}
+      E.estados[k]=Object.assign({},s,{enviado:true})}
+    bloqueo='';guardar();
+  }catch(e){if(linkMalo(e))bloqueo=e.code==='P0011'?'vencido':'invalido';else if(!E.viaje)bloqueo='sinred'}
+}
+
+async function enviarCola(){
+  if(DEMO||enviando||!E.cola.length||bloqueo==='invalido'||bloqueo==='vencido')return;
+  enviando=true;
+  try{
+    while(E.cola.length){const c=E.cola[0];
+      try{await rpc('registrar_entrega',c);E.cola.shift();
+        const k=c.p_parada==null?null:String(c.p_parada);if(k!=null&&E.estados[k]&&E.estados[k].clave===c.p_clave)E.estados[k].enviado=true;
+        guardar();online=true}
+      catch(e){if(esRed(e)){online=false;break}
+        if(linkMalo(e)){bloqueo=e.code==='P0011'?'vencido':'invalido';break}
+        // Error de validación: no tiene arreglo reintentando. Se descarta para no trabar la cola.
+        E.cola.shift();guardar();toast('No se pudo registrar una confirmación: '+e.message)}}
+  }finally{enviando=false;render()}
+}
+setInterval(enviarCola,20000);
+addEventListener('online',()=>{online=true;enviarCola()});
+addEventListener('offline',()=>{online=false;render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)enviarCola()});
+
+function ubicacion(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);
+  navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,prec:Math.round(p.coords.accuracy)}),()=>ok(null),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})})}
+const clave=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);
+
+async function registrar(parada,datos){
+  const pos=await ubicacion();const ahora=new Date().toISOString();const cl=clave();
+  const c={p_token:H.t||'demo',p_parada:parada,p_estado:datos.estado,p_motivo:datos.motivo||null,p_recibio:datos.recibio||null,p_obs:datos.obs||null,
+    p_foto:datos.foto||null,p_firma:datos.firma||null,p_lat:pos?pos.lat:null,p_lng:pos?pos.lng:null,p_precision:pos?pos.prec:null,p_hora:ahora,p_clave:cl};
+  if(parada==null)E.iniciado=ahora;
+  else E.estados[String(parada)]={parada,estado:datos.estado,motivo:datos.motivo||null,recibio:datos.recibio||null,obs:datos.obs||null,hora:ahora,foto:!!datos.foto,firma:!!datos.firma,clave:cl,enviado:DEMO};
+  // Si había otra confirmación de la misma parada esperando señal, vale la nueva.
+  if(!DEMO){E.cola=E.cola.filter(x=>x.p_parada!==parada);E.cola.push(c)}
+  guardar();render();enviarCola();
+}
+
+/* ---------- Pantallas ---------- */
+const paradas=()=>(E.viaje&&E.viaje.stops)||[];
+function estadoDe(i){return E.estados[String(i)]||null}
+function siguiente(){return paradas().findIndex((s,i)=>!estadoDe(i))}
+const navG=(lat,lng)=>'https://www.google.com/maps/dir/?api=1&destination='+(+lat).toFixed(6)+','+(+lng).toFixed(6)+'&travelmode=driving';
+const navW=(lat,lng)=>'https://waze.com/ul?ll='+(+lat).toFixed(6)+','+(+lng).toFixed(6)+'&navigate=yes';
+function tagEstado(e){if(!e)return '<span class="tag t-pend">Pendiente</span>';
+  const c=e.estado==='Entregado'?'t-ok':e.estado==='No entregado'?'t-bad':'t-rep';return `<span class="tag ${c}">${h(e.estado)}</span>`}
+
+function render(){
+  const v=E.viaje;
+  if(!v){
+    const msg=bloqueo==='vencido'?['Este link venció','Pedile a la oficina que te vuelva a mandar el viaje.']:
+      bloqueo==='invalido'?['Link no válido','Revisá que el link esté completo o pedile a la oficina que te lo vuelva a mandar.']:
+      bloqueo==='sinred'?['Sin conexión','Para abrir el viaje por primera vez hace falta internet. Probá de nuevo cuando tengas señal.']:
+      !ID?['Rutavia Chofer','Abrí el link del viaje que te mandaron por WhatsApp.']:['Cargando el viaje…',''];
+    $('#cab').innerHTML='';$('#app').innerHTML=`<div class="vacio"><h1>${h(msg[0])}</h1><p>${h(msg[1])}</p>${bloqueo==='sinred'?'<button class="btn pri" id="reint">Reintentar</button>':''}</div>`;
+    const r=$('#reint');if(r)r.onclick=async()=>{bloqueo='';render();await traerViaje();render()};return}
+  const st=paradas(),hechas=st.filter((s,i)=>estadoDe(i)).length,ok=st.filter((s,i)=>(estadoDe(i)||{}).estado==='Entregado').length;
+  $('#emp').textContent=E.empresa||'';
+  $('#cab').innerHTML=`<div class="vt">Viaje ${h(v.id)}</div><div class="vs">${h(fechaAR(v.fecha))} · sale ${h(v.salida||'')} · ${h(v.patente||'')}${v.chofer?' · '+h(v.chofer):''}</div>
+    <div class="bar" aria-hidden="true"><i style="width:${st.length?Math.round(hechas/st.length*100):0}%"></i></div>
+    <div class="prog"><span>${hechas} de ${st.length} paradas</span><span>${ok} entregadas</span></div>
+    <div class="tabs" role="tablist"><button role="tab" data-vista="lista" aria-selected="${vista==='lista'}">Paradas</button><button role="tab" data-vista="mapa" aria-selected="${vista==='mapa'}">Mapa</button></div>`;
+  let av='';
+  if(DEMO)av+='<p class="aviso info">Modo demostración: las confirmaciones quedan guardadas solo en este celular.</p>';
+  if(bloqueo==='vencido')av+='<p class="aviso err">El link venció. Lo que confirmes queda en el celular; pedile a la oficina que te reenvíe el viaje.</p>';
+  if(bloqueo==='invalido')av+='<p class="aviso err">La oficina ya no tiene este viaje. Consultá antes de seguir.</p>';
+  if(E.cola.length)av+=`<p class="aviso warn">${E.cola.length===1?'1 confirmación espera':E.cola.length+' confirmaciones esperan'} señal para enviarse. No borres la app ni los datos del navegador.${online?' Enviando…':''}</p>`;
+  if(vista==='mapa'){$('#app').innerHTML=av+'<div id="mapa"></div>';dibujarMapa();return}
+  mapa=null;
+  const sig=siguiente();
+  let html=av;
+  if(!E.iniciado&&!hechas)html+=`<button class="btn pri big" id="empezar" style="margin-bottom:12px">Empezar viaje</button><p class="res" style="margin:-4px 0 12px">Al empezar, la oficina ve que saliste. Te va a pedir permiso para usar la ubicación: con eso queda registrado dónde se hizo cada entrega.</p>`;
+  if(sig<0&&st.length){html+=`<div class="stop fin"><div style="font-size:40px">✓</div><h2>Viaje terminado</h2><p>${ok} de ${st.length} entregadas.${E.cola.length?' Cuando tengas señal se envía lo pendiente.':' Todo enviado a la oficina.'}</p>${v.depo&&v.depo.lat!=null?`<a class="btn pri big" href="${navG(v.depo.lat,v.depo.lng)}" target="_blank" rel="noopener">Volver a ${h(v.depo.nombre||'depósito')}</a>`:''}</div>`}
+  st.forEach((s,i)=>{const e=estadoDe(i),cls=e?(e.estado==='Entregado'?'done':e.estado==='No entregado'?'done bad':'done rep'):(i===sig?'next':'');
+    const ven=(s.desde||s.hasta)?`<span>Recibe ${h(s.desde||'')}${s.hasta?' a '+h(s.hasta):''}</span>`:'';
+    html+=`<article class="stop ${cls}" id="p${i}"><div class="sh"><div class="num">${i+1}</div><div style="flex:1;min-width:0">
+      <div class="row" style="justify-content:space-between"><span class="cli">${h(s.cli)}</span>${tagEstado(e)}</div>
+      <div class="dir">${h(s.dir||'')}</div>
+      <div class="meta">${s.arr!=null?`<span>Llegada aprox. ${hm(s.arr)}</span>`:''}${ven}<span>${n0(s.bultos)} bultos · ${n0(s.kg)} kg</span>${s.frio?'<span class="tag t-frio">FRÍO</span>':''}<span>${h(s.pedId||'')}</span></div>
+      ${s.det&&(i===sig||!e)?`<div class="det">${h(s.det)}</div>`:''}
+      ${e?`<div class="res">${hora(e.hora)}${e.motivo?' · '+h(e.motivo):''}${e.recibio?' · Recibió '+h(e.recibio):''}${e.foto?' · foto':''}${e.firma?' · firma':''}${e.obs?'<br>'+h(e.obs):''}${!DEMO&&!e.enviado?' · <b>esperando señal</b>':''}</div>`:''}
+      <div class="acts">${!e?`${i===sig?`<button class="btn pri" data-conf="${i}">Confirmar entrega</button>`:''}<a class="btn sm" href="${navG(s.lat,s.lng)}" target="_blank" rel="noopener">Google Maps</a><a class="btn sm" href="${navW(s.lat,s.lng)}" target="_blank" rel="noopener">Waze</a>${i!==sig?`<button class="btn sm" data-conf="${i}">Confirmar</button>`:''}`:`<button class="btn sm" data-conf="${i}">Corregir</button>`}</div>
+    </div></div></article>`});
+  html+=`<small class="pie">Rutavia · Menos kilómetros, más entregas</small>`;
+  $('#app').innerHTML=html;
+}
+
+function dibujarMapa(){
+  const el=$('#mapa');if(!window.L){el.innerHTML='<p class="aviso warn" style="margin:12px">No se pudo cargar el mapa. Usá los botones de Google Maps o Waze en cada parada.</p>';return}
+  mapa=L.map(el,{zoomControl:true});
+  const gk=String(CFG.geoapifyKey||'').trim();
+  if(!DEMO&&gk)L.tileLayer('https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}'+(L.Browser.retina?'@2x':'')+'.png?apiKey='+encodeURIComponent(gk),{maxZoom:20,attribution:'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> | © OpenMapTiles © OpenStreetMap'}).addTo(mapa);
+  else L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
+  const v=E.viaje,pts=[],sig=siguiente();
+  const pin=(t,bg,sz)=>L.divIcon({className:'',html:`<div class="pin" style="width:${sz}px;height:${sz}px;background:${bg}">${h(t)}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+  if(v.line&&v.line.length>1)L.polyline(v.line,{color:'#0a7fa0',weight:4,opacity:.7}).addTo(mapa);
+  if(v.depo&&v.depo.lat!=null){L.marker([v.depo.lat,v.depo.lng],{icon:pin('DEP','#0e1b2e',32)}).bindPopup(h(v.depo.nombre||'Depósito')).addTo(mapa);pts.push([v.depo.lat,v.depo.lng])}
+  paradas().forEach((s,i)=>{if(s.lat==null)return;const e=estadoDe(i);const bg=e?(e.estado==='Entregado'?'#2bc48a':e.estado==='No entregado'?'#e5484d':'#f2a33a'):(i===sig?'#0a7fa0':'#5a6878');
+    L.marker([s.lat,s.lng],{icon:pin(i+1,bg,i===sig?32:26),zIndexOffset:i===sig?1000:0}).bindPopup(`<b>${i+1}. ${h(s.cli)}</b><br>${h(s.dir||'')}<br><a href="${navG(s.lat,s.lng)}" target="_blank" rel="noopener">Navegar</a> · <a href="#" data-irp="${i}">Ver parada</a>`).addTo(mapa);pts.push([s.lat,s.lng])});
+  if(pts.length)mapa.fitBounds(pts,{padding:[30,30]});else mapa.setView([-34.6,-58.4],11);
+  setTimeout(()=>mapa&&mapa.invalidateSize(),60);
+}
+
+/* ---------- Confirmar una parada ---------- */
+let F=null;
+function abrirConfirmar(i){
+  const s=paradas()[i],prev=estadoDe(i);
+  F={i,estado:prev?prev.estado:'Entregado',motivo:prev&&prev.motivo||'',foto:null,firma:null,trazo:false};
+  const d=$('#dlg');
+  $('#dlgIn').innerHTML=`<div class="dh"><b id="dlgT">${i+1}. ${h(s.cli)}</b><button data-cerrar aria-label="Cerrar">×</button></div><div class="db">
+    <p class="dir" style="margin:0 0 10px">${h(s.dir||'')} · ${n0(s.bultos)} bultos</p>
+    <div class="lbl">¿Cómo salió la entrega?</div>
+    <div class="seg">${['Entregado','No entregado','Reprogramado'].map(e=>`<button type="button" data-e="${e}" aria-pressed="${F.estado===e}">${e==='Entregado'?'✓ Entregado':e==='No entregado'?'✕ No entregado':'↻ Reprogramado'}</button>`).join('')}</div>
+    <div id="fMot"></div>
+    <div id="fRec"><label class="f">Quién recibió<input id="iRec" maxlength="120" autocomplete="off" placeholder="Nombre y DNI (opcional)" value="${h(prev&&prev.recibio||'')}"></label></div>
+    <div class="lbl">Foto <span style="font-weight:400;color:var(--mut)">(remito firmado, mercadería o lugar)</span></div>
+    <div class="row" style="margin:6px 0 4px"><label class="btn" style="flex:1">📷 Sacar foto<input id="iFoto" type="file" accept="image/*" capture="environment" hidden></label><button type="button" class="btn sm" id="bSinFoto" hidden>Quitar</button></div>
+    <img id="prevFoto" class="fotoPrev" alt="Foto tomada" hidden>
+    <div id="fFirma" style="margin-top:12px"><div class="row" style="justify-content:space-between"><span class="lbl">Firma de quien recibe</span><button type="button" class="btn sm" id="bBorrar">Borrar</button></div>
+      <canvas id="firma" aria-label="Espacio para firmar con el dedo"></canvas></div>
+    <label class="f" style="margin-top:12px">Observaciones<textarea id="iObs" rows="2" maxlength="500" placeholder="Opcional">${h(prev&&prev.obs||'')}</textarea></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <button class="btn ok big" id="bGuardar">Guardar</button>
+    ${prev?'<p class="res">Esto reemplaza lo que habías marcado antes.</p>':''}
+  </div>`;
+  if(!d.open)d.showModal();d.scrollTop=0;
+  pintarForm();iniciarFirma();
+  $('#iFoto').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('#fErr').textContent='Procesando foto…';
+    try{F.foto=await comprimir(f);$('#prevFoto').src=F.foto;$('#prevFoto').hidden=false;$('#bSinFoto').hidden=false;$('#fErr').textContent=''}catch(err){$('#fErr').textContent='No se pudo leer la foto. Probá de nuevo.'}};
+  $('#bSinFoto').onclick=()=>{F.foto=null;$('#prevFoto').hidden=true;$('#bSinFoto').hidden=true;$('#iFoto').value=''};
+  $('#bGuardar').onclick=guardarForm;
+}
+function pintarForm(){
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.e===F.estado)));
+  const m=MOTIVOS[F.estado];
+  $('#fMot').innerHTML=m?`<div class="lbl">Motivo</div><div class="chips">${m.map(x=>`<button type="button" data-mot="${h(x)}" aria-pressed="${F.motivo===x}">${h(x)}</button>`).join('')}</div>`:'';
+  $('#fRec').hidden=F.estado!=='Entregado';$('#fFirma').hidden=F.estado!=='Entregado';
+  if(F.estado==='Entregado')setTimeout(ajustarFirma,0);
+}
+let ctx=null;
+function ajustarFirma(){const c=$('#firma');if(!c)return;const w=Math.round(c.clientWidth);if(!w||c.width===w)return;c.width=w;c.height=170;ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0e1b2e';F.trazo=false}
+function iniciarFirma(){
+  const c=$('#firma');let dib=false,last=null;
+  const p=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  c.onpointerdown=e=>{ajustarFirma();dib=true;last=p(e);c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(last[0],last[1],1.2,0,7);ctx.fillStyle='#0e1b2e';ctx.fill();F.trazo=true};
+  c.onpointermove=e=>{if(!dib)return;const q=p(e);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();last=q;F.trazo=true};
+  c.onpointerup=c.onpointercancel=()=>{dib=false};
+  $('#bBorrar').onclick=()=>{c.width=0;ajustarFirma()};
+}
+function comprimir(file){return new Promise((ok,ko)=>{const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{URL.revokeObjectURL(url);let out='';for(const [max,q] of [[1280,.62],[1024,.55],[800,.5],[640,.45]]){const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<300000)break}
+    out.length<390000?ok(out):ko(new Error('foto muy grande'))};
+  img.onerror=()=>{URL.revokeObjectURL(url);ko(new Error('foto ilegible'))};img.src=url})}
+async function guardarForm(){
+  const err=$('#fErr');
+  if(MOTIVOS[F.estado]&&!F.motivo)return err.textContent='Elegí el motivo.';
+  if(F.motivo==='Otro'&&!$('#iObs').value.trim())return err.textContent='Contá el motivo en observaciones.';
+  const datos={estado:F.estado,motivo:MOTIVOS[F.estado]?F.motivo:null,recibio:F.estado==='Entregado'?$('#iRec').value.trim():null,obs:$('#iObs').value.trim(),foto:F.foto,
+    firma:F.estado==='Entregado'&&F.trazo?$('#firma').toDataURL('image/png'):null};
+  $('#bGuardar').disabled=true;$('#bGuardar').textContent='Guardando…';
+  const i=F.i;await registrar(i,datos);$('#dlg').close();
+  toast(datos.estado==='Entregado'?'Entrega registrada.':'Registrado: '+datos.estado.toLowerCase()+'.');
+  const sig=siguiente();if(sig>=0&&vista==='lista'){const el=$('#p'+sig);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',async e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+  if(d.vista){vista=d.vista;render();return}
+  if(d.conf!=null){abrirConfirmar(+d.conf);return}
+  if(d.irp!=null){e.preventDefault();vista='lista';render();const el=$('#p'+d.irp);if(el)el.scrollIntoView({block:'center'});return}
+  if(t.id==='empezar'){t.disabled=true;await registrar(null,{estado:'Iniciado'});toast('¡Buen viaje! La oficina ya sabe que saliste.');return}
+  if(d.cerrar!=null){$('#dlg').close();return}
+  if(d.e){F.estado=d.e;if(!MOTIVOS[F.estado]||!MOTIVOS[F.estado].includes(F.motivo))F.motivo='';pintarForm();return}
+  if(d.mot){F.motivo=d.mot;pintarForm();return}
+});
+addEventListener('hashchange',()=>location.reload());
+
+/* ---------- Arranque ---------- */
+(async()=>{
+  cargarLocal();
+  if(DEMO&&!E.viaje){try{const v=JSON.parse(b64uDec(H.d));if(!v||!Array.isArray(v.stops))throw 0;E.viaje=v;E.empresa=v.empresa||'Demo';guardar()}catch(e){bloqueo='invalido'}}
+  if(!DEMO&&H.t&&!(CFG.supabaseUrl&&CFG.supabaseAnonKey))bloqueo='invalido';
+  render();
+  if(H.t&&!bloqueo){await traerViaje();render();enviarCola()}
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+<!-- Cloudflare Web Analytics (sin cookies) --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0416d04a17804feba312c28c8bfab6f6"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
