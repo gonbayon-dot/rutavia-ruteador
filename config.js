@@ -8,7 +8,7 @@ window.RUTAVIA_CONFIG = {
   geoapifyKey: '525a2436ffa647e19fc9231d16a55004',
   supabaseUrl: 'https://kihqyefxpqlryzxsxdwp.supabase.co',
   supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtpaHF5ZWZ4cHFscnl6eHN4ZHdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1OTUwODQsImV4cCI6MjExMjE3MTA4NH0.7YI_WPPknLAzmrjZYGVw_ZvEa_wa82rFLjFKhfQyBGk',
-  sitio: 'https://gonbayon-dot.github.io',
+  sitio: 'https://rutavia.com.ar',
   whatsapp: '5491131763801',
   planes: [
     { id: 'arranque', nombre: 'Arranque', precio: '$ 69.900', detalle: 'Hasta 3 vehículos y 2 usuarios', link: 'https://mpago.la/1MsNEZM' },
