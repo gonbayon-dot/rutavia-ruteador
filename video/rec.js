@@ -57,7 +57,7 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split('?')[0]
 (async()=>{
 await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));const BASE='http://127.0.0.1:'+srv.address().port;
 const b=await chromium.launch();
-const ctx=await b.newContext({viewport:{width:W,height:H},recordVideo:{dir:path.join(OUT,'raw'),size:{width:W,height:H}},colorScheme:'light',acceptDownloads:true,locale:'es-AR',timezoneId:'America/Argentina/Buenos_Aires'});
+const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:process.env.SHOTS?2:1,recordVideo:{dir:path.join(OUT,'raw'),size:{width:W,height:H}},colorScheme:'light',acceptDownloads:true,locale:'es-AR',timezoneId:'America/Argentina/Buenos_Aires'});
 await ctx.route(/supabase\.co\//,async r=>{
   const req=r.request();if(req.method()==='OPTIONS')return r.fulfill({status:204,headers:CORS});
   const u=req.url();const m=u.match(/\/rest\/v1\/rpc\/([a-z_]+)/);
@@ -131,6 +131,7 @@ const phone=async(src,kicker,title,text)=>{await p.evaluate(([src,k,t,x])=>{let 
   const f=o.querySelector('iframe');if(src&&f.getAttribute('src')!==src)f.setAttribute('src',src);o.querySelector('small').textContent=k;o.querySelector('h2').textContent=t;o.querySelector('p').textContent=x;
   requestAnimationFrame(()=>o.classList.add('on'))},[src,kicker,title,text]);await W8(1200)};
 const F=()=>p.frameLocator('#phone iframe');
+const foto=async n=>{if(!process.env.SHOTS)return;await p.evaluate(()=>document.getElementById('cur').style.visibility='hidden');await p.locator('#phone iframe').screenshot({path:path.join(OUT,'tel-'+n+'.png')});await p.evaluate(()=>document.getElementById('cur').style.visibility='')};
 
 await p.mouse.move(640,400);
 await step('intro',null,900);
@@ -154,7 +155,7 @@ let link='';
 await step('enviar',async()=>{await click('#res [data-hwa]');await p.waitForSelector('[data-chcp]',{timeout:15000});link=await p.getAttribute('[data-chcp]','data-chcp');await W8(800);await goto('[data-chcp]')});
 console.log('link chofer:',link);
 await step('chofer',async()=>{await phone(link,'RUTAVIA CHOFER','La ruta en el celular del chofer','Sin instalar nada: abre el link y ve sus paradas en orden, con mapa y navegación.');
-  await F().locator('article.stop').first().waitFor({timeout:15000});await W8(1200);await click(F().locator('[data-vista=mapa]'));await W8(2200);await click(F().locator('[data-vista=lista]'))});
+  await F().locator('article.stop').first().waitFor({timeout:15000});await W8(1200);await foto('lista');await click(F().locator('[data-vista=mapa]'));await W8(2200);await click(F().locator('[data-vista=lista]'))});
 await step('empezar',async()=>{await click(F().locator('#empezar'));await W8(800)});
 await step('avisar',async()=>{await phone(null,'AVISO AL CLIENTE','“Estoy llegando”','Un toque abre WhatsApp con el mensaje y el link de seguimiento ya escritos.');await click(F().locator('[data-avisar]'))});
 await step('entrega',async()=>{{const s0=NUBE.viajes[0].datos.stops[0];await remito(s0.cli,(s0.dir||'').split(',').slice(0,2).join(','))}await phone(null,'PRUEBA DE ENTREGA','Foto, firma y listo','Cada parada queda confirmada con hora y ubicación. Sin papeles que se pierden.');
@@ -164,12 +165,12 @@ await step('entrega',async()=>{{const s0=NUBE.viajes[0].datos.stops[0];await rem
   const cv=F().locator('#firma');await cv.evaluate(e=>e.scrollIntoView({block:'center'}));await W8(300);const bb=await cv.boundingBox();
   await p.mouse.move(bb.x+30,bb.y+110);await p.mouse.down();
   for(let k=1;k<=40;k++){const t=k/40;await p.mouse.move(bb.x+30+t*250,bb.y+95-t*25+Math.sin(t*14)*28*(1-t*.4),{steps:2})}await p.mouse.up();await W8(400);
-  await click(F().locator('#bGuardar'));await W8(900)});
+  await foto('entrega');await click(F().locator('#bGuardar'));await W8(900)});
 await step('novedad',async()=>{await phone(null,'NOVEDADES EN RUTA','La oficina se entera al instante','Demoras, cortes, fallas: el viaje cambia de estado y aparece en el tablero.');
   await click(F().locator('[data-nov]'));await W8(400);await click(F().locator('[data-nmot="Demora por tránsito"]'));
-  await click(F().locator('#nObs'));await F().locator('#nObs').pressSequentially('Corte en Av. Maipú, 20 minutos',{delay:40});await click(F().locator('#nGuardar'));await W8(900)});
+  await click(F().locator('#nObs'));await F().locator('#nObs').pressSequentially('Corte en Av. Maipú, 20 minutos',{delay:40});await foto('novedad');await click(F().locator('#nGuardar'));await W8(900)});
 const seg=NUBE.viajes[0]&&Object.values(NUBE.viajes[0].seg).slice(-1)[0];
-await step('seguimiento',async()=>{await phone(link.replace(/chofer\/.*$/,'chofer/seguimiento.html#c='+seg),'SEGUIMIENTO PARA TU CLIENTE','“¿Cuándo llega mi pedido?”','Tu cliente ve su entrega, la hora estimada y el vehículo en el mapa. Sin ver a otros clientes.');await W8(1500)});
+await step('seguimiento',async()=>{await p.mouse.move(1100,690,{steps:12});await phone(link.replace(/chofer\/.*$/,'chofer/seguimiento.html#c='+seg),'SEGUIMIENTO PARA TU CLIENTE','“¿Cuándo llega mi pedido?”','Tu cliente ve su entrega, la hora estimada y el vehículo en el mapa. Sin ver a otros clientes.');await W8(1500);await foto('seguimiento')});
 await step('vivo',async()=>{await p.evaluate(()=>document.getElementById('phone').classList.remove('on'));await W8(600);await click('[data-v=viajes]');
   await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.waitForSelector('#vivoMap',{timeout:15000}).catch(()=>console.log('sin mapa en vivo'));await W8(800);await goto('#vivoList [data-vrec]')},900);
 await step('comprobante',async()=>{const vi=await p.evaluate(id=>__app.S.viajes.findIndex(v=>v.id===id),NUBE.viajes[0].datos.id);
