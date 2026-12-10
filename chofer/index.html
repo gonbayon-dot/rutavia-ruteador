@@ -99,7 +99,7 @@ small.pie{display:block;text-align:center;color:var(--mut);font-size:13px;margin
 <script>
 'use strict';
 /* Rutavia Chofer: el chofer abre el link del viaje (sin cuenta), sigue las paradas y confirma cada entrega.
-   Link real:  .../chofer/#t=TOKEN   (lee y escribe en Supabase con funciones públicas que validan el token)
+   Link real:  .../chofer/#c=ALIAS_CORTO (o #t=TOKEN, el largo)   (lee y escribe en Supabase con funciones públicas que validan el token)
    Link demo:  .../chofer/#d=DATOS   (viaje dentro del link; las confirmaciones quedan solo en el celular) */
 const CFG=window.RUTAVIA_CONFIG||{};
 const $=s=>document.querySelector(s);
@@ -112,7 +112,7 @@ const NOVEDADES=['Demora por tránsito','Corte o desvío','Accidente','Falla mec
 const MOTIVOS={'No entregado':['Cerrado','Cliente ausente','Rechazó la mercadería','Dirección incorrecta','Sin acceso o sin lugar para estacionar','Mercadería dañada','Otro'],
   'Reprogramado':['Lo pidió el cliente','No llegué a tiempo','Fuera de horario de recepción','Falta mercadería','Otro']};
 
-function leerHash(){const p=new URLSearchParams(location.hash.slice(1));return {t:p.get('t'),d:p.get('d')}}
+function leerHash(){const p=new URLSearchParams(location.hash.slice(1));return {t:p.get('t')||p.get('c'),d:p.get('d')}}
 function b64uDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u)}
 
 const H=leerHash();

@@ -1276,7 +1276,7 @@ async function enviarChofer(v,status){
   try{
     if(window.__nube&&window.__sb){status&&(status.textContent='Preparando el link para el chofer…');
       const {data,error}=await window.__sb.rpc('publicar_viaje',{p_viaje_id:v.id,p_datos:viajeParaChofer(v,true)});
-      if(error)throw error;const tok=data&&typeof data==='object'?data.token:data;link=CHOF_BASE()+'#t='+tok;v.chofEnv=new Date().toISOString();if(data&&data.seg)v.chofSeg=data.seg;save()}
+      if(error)throw error;const tok=data&&typeof data==='object'?data.token:data;const cor=data&&data.corto;link=CHOF_BASE()+(cor?'#c='+cor:'#t='+tok);v.chofEnv=new Date().toISOString();if(data&&data.seg)v.chofSeg=data.seg;save()}
     else link=CHOF_BASE()+'#d='+b64u(JSON.stringify(Object.assign(viajeParaChofer(v,false),{empresa:'Demo Rutavia'})));
   }catch(err){if(w)w.close();const m=String(err&&err.message||'');
     status&&(status.textContent=/function|publicar_viaje|404|PGRST/i.test(m)?'Falta activar la app del chofer en la base (correr supabase/chofer.sql).':/vencida/i.test(m)?'Tu suscripción está vencida: no se pueden enviar viajes.':'No se pudo preparar el link: '+(m||'sin conexión')+'.');return}

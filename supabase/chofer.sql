@@ -16,6 +16,7 @@
 
 create table if not exists public.viajes_chofer (
   token      text primary key,
+  corto      text unique,           -- alias corto del link (8 caracteres), también sirve para abrir la app del chofer
   empresa_id uuid not null references public.empresas(id) on delete cascade,
   viaje_id   text not null check (char_length(viaje_id) between 1 and 60),
   datos      jsonb not null,
@@ -47,6 +48,7 @@ create table if not exists public.entregas (
 alter table public.entregas drop constraint if exists entregas_estado_check;
 alter table public.entregas add constraint entregas_estado_check
   check (estado in ('Iniciado','Finalizado','Novedad','Llegando','Entregado','No entregado','Reprogramado'));
+alter table public.viajes_chofer add column if not exists corto text unique;
 alter table public.viajes_chofer add column if not exists pos_lat double precision;
 alter table public.viajes_chofer add column if not exists pos_lng double precision;
 alter table public.viajes_chofer add column if not exists pos_prec int;
@@ -103,9 +105,10 @@ begin
     raise exception 'datos del viaje inválidos' using errcode = '22023';
   end if;
   select token into tok from public.viajes_chofer where empresa_id = eid and viaje_id = p_viaje_id;
+  -- el alias corto se crea una vez por viaje y no cambia al reenviar
   if tok is null then
     tok := public._codigo(18);
-    insert into public.viajes_chofer(token, empresa_id, viaje_id, datos, creado_por) values (tok, eid, p_viaje_id, p_datos, uid);
+    insert into public.viajes_chofer(token, corto, empresa_id, viaje_id, datos, creado_por) values (tok, public._codigo(6), eid, p_viaje_id, p_datos, uid);
   else
     update public.viajes_chofer set datos = p_datos, creado = now(), creado_por = uid, expira = now() + interval '7 days' where token = tok;
   end if;
@@ -114,7 +117,7 @@ begin
       insert into public.seguimientos(codigo, token, ped_id) values (public._codigo(9), tok, left(st->>'pedId', 60)) on conflict (token, ped_id) do nothing;
     end if;
   end loop;
-  return jsonb_build_object('token', tok, 'seg', (select coalesce(jsonb_object_agg(ped_id, codigo), '{}'::jsonb) from public.seguimientos where token = tok));
+  return jsonb_build_object('token', tok, 'corto', (select corto from public.viajes_chofer where token = tok), 'seg', (select coalesce(jsonb_object_agg(ped_id, codigo), '{}'::jsonb) from public.seguimientos where token = tok));
 end $$;
 
 -- La app del chofer abre el viaje con el token. Devuelve el viaje y el último estado de cada parada (sin fotos).
@@ -122,7 +125,7 @@ create or replace function public.viaje_chofer(p_token text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare v public.viajes_chofer; nom text;
 begin
-  select * into v from public.viajes_chofer where token = p_token;
+  select * into v from public.viajes_chofer where token = p_token or corto = p_token;
   if not found then raise exception 'link inválido' using errcode = 'P0010'; end if;
   if v.expira < now() then raise exception 'link vencido' using errcode = 'P0011'; end if;
   select nombre into nom from public.empresas where id = v.empresa_id;
@@ -143,7 +146,7 @@ create or replace function public.registrar_entrega(p_token text, p_parada int, 
 language plpgsql security definer set search_path = public as $$
 declare v public.viajes_chofer; n int; nid bigint; ped text;
 begin
-  select * into v from public.viajes_chofer where token = p_token;
+  select * into v from public.viajes_chofer where token = p_token or corto = p_token;
   if not found then raise exception 'link inválido' using errcode = 'P0010'; end if;
   if v.expira < now() then raise exception 'link vencido' using errcode = 'P0011'; end if;
   if p_clave is null or char_length(p_clave) not between 8 and 80 then raise exception 'clave inválida' using errcode = '22023'; end if;
@@ -169,7 +172,7 @@ begin
   returning id into nid;
   if p_lat between -90 and 90 and p_lng between -180 and 180 then
     update public.viajes_chofer set pos_lat = p_lat, pos_lng = p_lng, pos_prec = p_precision, pos_hora = least(coalesce(p_hora, now()), now())
-    where token = p_token and (pos_hora is null or pos_hora < coalesce(p_hora, now()));
+    where token = v.token and (pos_hora is null or pos_hora < coalesce(p_hora, now()));
     insert into public.posiciones(empresa_id, viaje_id, lat, lng, prec, hora)
     values (v.empresa_id, v.viaje_id, p_lat, p_lng, p_precision, least(coalesce(p_hora, now()), now()));
   end if;
@@ -181,12 +184,12 @@ create or replace function public.registrar_posicion(p_token text, p_lat double 
 language plpgsql security definer set search_path = public as $$
 declare v public.viajes_chofer;
 begin
-  select * into v from public.viajes_chofer where token = p_token;
+  select * into v from public.viajes_chofer where token = p_token or corto = p_token;
   if not found then raise exception 'link inválido' using errcode = 'P0010'; end if;
   if v.expira < now() then raise exception 'link vencido' using errcode = 'P0011'; end if;
   if p_lat is null or p_lng is null or p_lat not between -90 and 90 or p_lng not between -180 and 180 then raise exception 'ubicación inválida' using errcode = '22023'; end if;
   if v.pos_hora is not null and v.pos_hora > now() - interval '30 seconds' then return false; end if;
-  update public.viajes_chofer set pos_lat = p_lat, pos_lng = p_lng, pos_prec = least(greatest(p_precision, 0), 100000), pos_hora = now() where token = p_token;
+  update public.viajes_chofer set pos_lat = p_lat, pos_lng = p_lng, pos_prec = least(greatest(p_precision, 0), 100000), pos_hora = now() where token = v.token;
   insert into public.posiciones(empresa_id, viaje_id, lat, lng, prec) values (v.empresa_id, v.viaje_id, p_lat, p_lng, least(greatest(p_precision, 0), 100000));
   if random() < 0.01 then delete from public.posiciones where hora < now() - interval '30 days'; end if;
   return true;
