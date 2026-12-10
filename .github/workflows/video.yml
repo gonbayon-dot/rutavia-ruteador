@@ -19,20 +19,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - run: pip install -q numpy
       - name: Herramientas
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg poppler-utils > /dev/null
           npm i --no-save playwright@1.48.2
           npx playwright install --with-deps chromium
-      - name: Voz (neuronal, español de Argentina)
+      - name: Voz (neuronal, la que indica video/voz.json)
         run: |
           mkdir -p video/out
           pip install -q 'edge-tts>=6.1.12'
           python - <<'EOF2'
           import json, subprocess
+          cfg = json.load(open('video/voz.json', encoding='utf-8'))
           for s in json.load(open('video/narracion.json', encoding='utf-8')):
               mp3 = f"video/out/{s['id']}.mp3"
-              subprocess.run(['edge-tts', '--voice', 'es-AR-ElenaNeural', '--rate=-6%', '--text', s['t'], '--write-media', mp3], check=True)
+              subprocess.run(['edge-tts', '--voice', cfg['voz'], f"--rate={cfg['velocidad']}", f"--pitch={cfg['tono']}", '--text', s['t'], '--write-media', mp3], check=True)
               subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mp3, '-ar', '48000', '-ac', '1', f"video/out/{s['id']}.wav"], check=True)
           EOF2
       - name: Grabar recorrido con mapa real
