@@ -134,7 +134,8 @@ async function rpc(fn,args){
   if(!r.ok){const e=new Error((j&&j.message)||('HTTP '+r.status));e.status=r.status;e.code=j&&j.code;throw e}
   return j;
 }
-const esRed=e=>!e.status||e.status>=500||e.status===408||e.status===429;
+// Sin respuesta o error del servidor sin código = problema de red: se reintenta. Con código (validación, link) no.
+const esRed=e=>!e.status||((e.status>=500||e.status===408||e.status===429)&&!e.code);
 function linkMalo(e){return e&&(e.code==='P0010'||e.code==='P0011')}
 
 async function traerViaje(){

@@ -1,6 +1,6 @@
 /* Rutavia Chofer: guarda la app en el celular para que abra aunque no haya señal.
    Siempre intenta traer la versión nueva; si no hay red, usa la guardada. No toca los pedidos al servidor (Supabase). */
-const CACHE = 'rutavia-chofer-v2';
+const CACHE = 'rutavia-chofer-v3';
 const BASE = ['./', 'index.html', 'leaflet.css', 'manifest.webmanifest', 'icono-192.png', '../config.js', '../vendor/leaflet-1.9.4.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
